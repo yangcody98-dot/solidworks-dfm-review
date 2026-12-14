@@ -1,0 +1,35 @@
+制前 · SOLIDWORKS 零件审图插件 0.11.0
+
+安装
+1. 需要 Windows x64、已安装并注册的 64 位 SOLIDWORKS、.NET Framework 4.8、Microsoft Edge WebView2 Runtime。
+2. 双击正式安装 EXE，在 Windows UAC 中确认管理员权限，然后点击“安装 / 修复”。安装器不联网、不静默安装运行库，也不关闭 SOLIDWORKS。
+3. 固定安装位置：%ProgramFiles%\ZhiqianReview\SolidWorksAddin\0.11.0。
+4. 安装后在 SOLIDWORKS“工具 → 加载项”中启用“制前 · 零件设计审查”。如果加载项列表尚未刷新，请正常重启 SOLIDWORKS。
+5. 加载插件和几何检查是否成功，应以实际 SOLIDWORKS 加载及检查结果为准；安装包哈希通过不代表已完成宿主功能验证。
+
+为什么需要管理员权限
+SOLIDWORKS 官方加载项发现注册位于 HKLM\Software\SOLIDWORKS\AddIns，而不是仅写 HKCU 的同名目录。标准安装器因此使用 Windows UAC，并在 HKLM 的 64 位视图注册本插件 COM 类、ProgID 和加载项。当前执行安装的账户在 HKCU\Software\SolidWorks\AddInsStartup 中设为启动加载；其它账户可在各自加载项界面选择是否启动。
+官方依据：https://help.solidworks.com/2022/english/api/sldworksapiprogguide/OVERVIEW/Using_SwAddin_to_Create_a_SOLIDWORKS_Addin.htm
+
+缺少运行库时
+安装器会显示缺少的组件并停止安装。请使用软件管理员提供的官方离线运行库安装包；安装器不会代为下载安装。WebView2 检测依照微软文档检查机器级和用户级 EdgeUpdate Clients 中 WebView2 Runtime 的 pv 版本值。
+微软依据：https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution
+
+修复与卸载
+再次打开相同版本安装器，选择“安装 / 修复”或“卸载插件”。如果文件已被加载，请先在 SOLIDWORKS“工具 → 加载项”取消本插件；仍被占用时正常退出 SOLIDWORKS 后重试。安装器不会结束 SOLIDWORKS 或其它进程。
+卸载只移除嵌入安装白名单声明的本版本程序文件、此 GUID 的机器级注册及当前执行账户的启动项。它不会整目录递归删除安装目录；WebView2 用户资料、用户模型、报告及其它未列入程序白名单的文件保留。其它版本的注册若已指向不同路径，不会被本版本卸载覆盖。
+
+构建接口（维护者）
+入口源文件：Installer.cs，C# 5，.NET Framework 4.8。
+正式安装器：x64 WinForms EXE，嵌入 Installer.exe.manifest（requireAdministrator）。
+安装资源：/resource:payload.zip,payload.zip。
+引用：System.dll、System.Core.dll、System.Drawing.dll、System.Windows.Forms.dll、System.IO.Compression.dll、System.IO.Compression.FileSystem.dll。
+建议参数：/target:winexe /platform:x64 /langversion:5 /codepage:65001。
+
+ZIP 中必须有 SHA256SUMS.txt，按标准“64 位十六进制哈希 + 两空格 + 相对文件路径”逐行列出所有文件；清单本身不列入自己的哈希。文件名使用正斜杠。可加入 payload-manifest.json（参照示例），加入后也须列入哈希清单。自描述 manifest 不能代替哈希白名单。
+每个文件须同时满足：安全相对路径、允许的程序范围、精确 SHA256 白名单。拒绝绝对路径、..、ADS、Windows 保留名、符号链接/重解析点、重复路径、额外文件、缺少文件和哈希不符。安装先在固定父目录内的临时目录校验，再替换程序文件；不会覆盖任意用户目录。
+允许范围：插件主 DLL、WebView2 Core/WinForms/Loader DLL、根目录图标文件、icons/、sw_service.py、app/、runtime/、runtimes/win-x64/native/、licenses/、可选自描述 manifest 和安装说明。运行目录内不要加入用户模型、报告、日志或浏览器资料。
+
+只读 payload 校验
+程序支持 --verify-only：只读取嵌入 ZIP、检查路径/白名单/SHA256；成功 ExitCode=0，失败为 1，不解包到磁盘、不写注册表。
+Windows 会在程序入口执行前处理权限清单，因此正式 requireAdministrator EXE 即使带此参数仍会触发 UAC。无管理员构建验证时，可用同一 Installer.cs 与 VerifyPayload.exe.manifest（asInvoker）编译专用校验 EXE，再运行 --verify-only。此专用校验工具无权限进行标准安装，不应代替正式安装包。

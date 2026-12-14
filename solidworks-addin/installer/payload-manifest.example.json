@@ -1,0 +1,19 @@
+{
+  "product": "ZhiqianReview.SolidWorksAddin",
+  "version": "0.11.0",
+  "architecture": "x64",
+  "framework": ".NET Framework 4.8",
+  "scope": "per-machine",
+  "installRoot": "%ProgramFiles%/ZhiqianReview/SolidWorksAddin/0.11.0",
+  "assemblyFile": "Zhiqian.SolidWorks.Review.dll",
+  "assemblyVersion": "0.11.0.0",
+  "class": "ZhiqianReview.ReviewAddin",
+  "progId": "Zhiqian.SolidWorks.ReviewAddin",
+  "clsid": "{D5356374-629E-4C6B-BA23-C32E61F50267}",
+  "embeddedResource": "payload.zip",
+  "fileWhitelistAndHashes": "SHA256SUMS.txt",
+  "hashFormat": "64 hexadecimal SHA256 characters, two spaces, forward/slash/relative/path",
+  "requiresInstalled": ["SOLIDWORKS x64", "Microsoft Edge WebView2 Runtime", ".NET Framework 4.8"],
+  "downloadsAtInstallTime": false,
+  "userDataPolicy": "Only declared application files are removed; user models, reports and WebView2 data are preserved."
+}

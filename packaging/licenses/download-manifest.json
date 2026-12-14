@@ -1,0 +1,191 @@
+{
+  "retrievedAt": "2026-10-16",
+  "files": [
+    {
+      "file": "LICENSE-OCCT-LGPL-2.1.txt",
+      "url": "https://raw.githubusercontent.com/Open-Cascade-SAS/OCCT/33d9a6fa21ca4fa711da7066655aa2ba854545ee/LICENSE_LGPL_21.txt",
+      "finalUrl": "https://raw.githubusercontent.com/Open-Cascade-SAS/OCCT/33d9a6fa21ca4fa711da7066655aa2ba854545ee/LICENSE_LGPL_21.txt",
+      "bytes": 26434,
+      "sha256": "e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c"
+    },
+    {
+      "file": "LICENSE-Node.txt",
+      "url": "https://raw.githubusercontent.com/nodejs/node/v24.16.0/LICENSE",
+      "finalUrl": "https://raw.githubusercontent.com/nodejs/node/v24.16.0/LICENSE",
+      "bytes": 156926,
+      "sha256": "4573185d56580da2b890ba34a85a409257640f1c5632eade4300137266194d18"
+    },
+    {
+      "file": "OCCT_LGPL_EXCEPTION.txt",
+      "url": "https://raw.githubusercontent.com/Open-Cascade-SAS/OCCT/33d9a6fa21ca4fa711da7066655aa2ba854545ee/OCCT_LGPL_EXCEPTION.txt",
+      "finalUrl": "https://raw.githubusercontent.com/Open-Cascade-SAS/OCCT/33d9a6fa21ca4fa711da7066655aa2ba854545ee/OCCT_LGPL_EXCEPTION.txt",
+      "bytes": 663,
+      "sha256": "04580a884ea6cea294402649ff7b5cbb167d47462d1340a4ed33e550db10a81b"
+    },
+    {
+      "file": "sources/OCCT-33d9a6fa21ca4fa711da7066655aa2ba854545ee.tar.gz",
+      "url": "https://codeload.github.com/Open-Cascade-SAS/OCCT/tar.gz/33d9a6fa21ca4fa711da7066655aa2ba854545ee",
+      "finalUrl": "https://codeload.github.com/Open-Cascade-SAS/OCCT/tar.gz/33d9a6fa21ca4fa711da7066655aa2ba854545ee",
+      "bytes": 49236033,
+      "sha256": "7f8a19117134ea7b6a977fff81d2c41ee1dafbac8b6442fd7b4d53076c409dbb"
+    },
+    {
+      "file": "sources/opencascade.js-1.1.1.tgz",
+      "url": "https://registry.npmjs.org/opencascade.js/-/opencascade.js-1.1.1.tgz",
+      "finalUrl": "https://registry.npmjs.org/opencascade.js/-/opencascade.js-1.1.1.tgz",
+      "bytes": 14040577,
+      "sha256": "2731aeb6c07c120f21733640155225f5802f1475cdd135d94f2cb41db3cfb587"
+    },
+    {
+      "file": "emscripten-2.0.4/LICENSE",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/LICENSE",
+      "finalUrl": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/LICENSE",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "file": "emscripten-2.0.4/AUTHORS",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/AUTHORS",
+      "finalUrl": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/AUTHORS",
+      "bytes": 24260,
+      "sha256": "90763bd9cc91809b9c42999b9480d7461c9469ae1c9d03e209b2b50f24cb9a66"
+    },
+    {
+      "file": "emscripten-2.0.4/system-lib-compiler-rt-LICENSE.TXT",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/system/lib/compiler-rt/LICENSE.TXT",
+      "finalUrl": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/system/lib/compiler-rt/LICENSE.TXT",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+      "file": "emscripten-2.0.4/system-lib-libc-musl-COPYRIGHT",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/system/lib/libc/musl/COPYRIGHT",
+      "finalUrl": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/system/lib/libc/musl/COPYRIGHT",
+      "bytes": 5927,
+      "sha256": "70ca142d257e2690a1f8eda8a296e64a6d1b16d8aee6784f8ddcf67f3163635d"
+    },
+    {
+      "file": "emscripten-2.0.4/system-lib-libcxx-LICENSE.TXT",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/system/lib/libcxx/LICENSE.TXT",
+      "finalUrl": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/system/lib/libcxx/LICENSE.TXT",
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    {
+      "file": "emscripten-2.0.4/system-lib-libcxxabi-LICENSE.TXT",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/system/lib/libcxxabi/LICENSE.TXT",
+      "finalUrl": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/system/lib/libcxxabi/LICENSE.TXT",
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+      "file": "emscripten-2.0.4/system-lib-libunwind-LICENSE.TXT",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/system/lib/libunwind/LICENSE.TXT",
+      "finalUrl": "https://raw.githubusercontent.com/emscripten-core/emscripten/2.0.4/system/lib/libunwind/LICENSE.TXT",
+      "bytes": 3499,
+      "sha256": "ff6be834342dade210cbd1cfcbe57c13f88e7e43f889787d0fb01645059a86de"
+    }
+  ],
+  "failedPreferredUrls": [
+    {
+      "url": "https://nodejs.org/dist/v24.16.0/LICENSE",
+      "status": 404,
+      "fallback": "https://raw.githubusercontent.com/nodejs/node/v24.16.0/LICENSE"
+    }
+  ],
+  "npmIntegrityVerified": "sha512-lw6/vOl86+CkJ8d3V01mlbGAC0A49gc1HbwGcqGeKjk5SGRLiF15jyUuA8aYEvizcPNTu4Ta4A+Ut2DJgsa7AQ==",
+  "verifiedInstalledOpenCascadeFiles": [
+    {
+      "file": "LICENSE",
+      "bytes": 26526,
+      "sha256": "20c17d8b8c48a600800dfd14f95d5cb9ff47066a9641ddeab48dc54aec96e331"
+    },
+    {
+      "file": "make.py",
+      "bytes": 15155,
+      "sha256": "080c194a929b2a0aa0d182f102763d163e272d8af5cdeddfb2d092b919b10b2c"
+    },
+    {
+      "file": "Dockerfile",
+      "bytes": 1245,
+      "sha256": "c9671beba442001405f9596e8317fdf77413fd6f885e749bf7f64c1a3a23e4e8"
+    },
+    {
+      "file": "embind/autobind.py",
+      "bytes": 54591,
+      "sha256": "e30a6c6d3dd649e6c6c689359013dcf38726799ad37ac4904096fc1527ebf5e5"
+    },
+    {
+      "file": "dist/opencascade.wasm.js",
+      "bytes": 330809,
+      "sha256": "be54247b3805dfb18493ddc35b936521fe3bda8f95f462cf0a24604ba561168f"
+    },
+    {
+      "file": "dist/opencascade.wasm.wasm",
+      "bytes": 65864037,
+      "sha256": "6cc2f3fa1611d32ad7563f7092aa1bf58741124302630cef7d21561ecd7b7284"
+    }
+  ],
+  "opencascadeJsTag": {
+    "tag": "v1.1.1",
+    "tagObject": "4cdb12cf4306ca3e4be8c91c429928ea0380d975",
+    "commit": "107633fe6fc32c5a8362284d5e40a66ccbb95e98",
+    "sourceInputsCompared": [
+      "make.py",
+      "Dockerfile",
+      "embind/autobind.py",
+      "LICENSE"
+    ]
+  },
+  "derivedArtifacts": [
+    {
+      "file": "sources/opencascade.js-v1.1.1-source-only.zip",
+      "derivedFrom": {
+        "url": "https://codeload.github.com/donalffons/opencascade.js/zip/107633fe6fc32c5a8362284d5e40a66ccbb95e98",
+        "sha256": "d14b25ab9f11edf2d7b6e632e89f0456dec31d5b7d3b7e3edd751d44ccf1250d",
+        "tagCommit": "107633fe6fc32c5a8362284d5e40a66ccbb95e98"
+      },
+      "excluded": "dist/ generated binaries and API list; no source file changed",
+      "includedFiles": [
+        ".dockerignore",
+        ".github/workflows/main.yml",
+        ".gitignore",
+        "CHANGELOG.md",
+        "Dockerfile",
+        "LICENSE",
+        "README.md",
+        "Todo.md",
+        "build.sh",
+        "bundle.py",
+        "embind/autobind.py",
+        "embind/conventions.md",
+        "embind/manualBindings.h",
+        "execBuild.sh",
+        "index.js",
+        "make.py",
+        "package.json",
+        "patches/BRepGProp.hxx.patch",
+        "patches/Bnd_Box.hxx.patch",
+        "patches/CMakeLists.txt.patch",
+        "patches/OSD_Path.cxx.patch",
+        "patches/OSD_Process.cxx.patch"
+      ],
+      "bytes": 44335,
+      "sha256": "48e17d5bbd60f6ecd717bda8168a50cabd91e03c2e455669ccb39ac3ffa1cd22"
+    },
+    {
+      "file": "LICENSE-opencascade.js-1.1.1.txt",
+      "derivedFrom": "sources/opencascade.js-1.1.1.tgz:package/LICENSE",
+      "sha256": "20c17d8b8c48a600800dfd14f95d5cb9ff47066a9641ddeab48dc54aec96e331"
+    }
+  ],
+  "originalDownloads": [
+    {
+      "url": "https://codeload.github.com/donalffons/opencascade.js/zip/107633fe6fc32c5a8362284d5e40a66ccbb95e98",
+      "finalUrl": "https://codeload.github.com/donalffons/opencascade.js/zip/107633fe6fc32c5a8362284d5e40a66ccbb95e98",
+      "bytes": 14046090,
+      "sha256": "d14b25ab9f11edf2d7b6e632e89f0456dec31d5b7d3b7e3edd751d44ccf1250d",
+      "retainedLocally": false
+    }
+  ]
+}

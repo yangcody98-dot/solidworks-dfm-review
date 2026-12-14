@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1d3533">
+  <meta name="description" content="上传 STEP 零件模型，检查 CNC 机加工与钣金的几何风险，并在三维模型中定位问题。">
+  <title>制前 · 零件工艺审查</title>
+  <script>if (location.protocol === 'file:') document.documentElement.classList.add('file-preview');</script>
+  <style>
+    html.file-preview body{margin:0;background:#f4f5f1;font-family:'Microsoft YaHei',system-ui,sans-serif;color:#21332f}
+    html.file-preview body>*{display:none!important}
+    html.file-preview body>#fileOpenHelp{display:flex!important;box-sizing:border-box;min-height:100vh;align-items:center;justify-content:center;padding:28px}
+    #fileOpenHelp .file-help-card{max-width:600px;background:white;border:1px solid #dce3da;border-radius:18px;padding:36px;line-height:1.9;box-shadow:0 12px 40px #203a3010}
+    #fileOpenHelp h1{font-size:25px;margin:0 0 18px;display:block;line-height:1.5}
+    #fileOpenHelp p{font-size:15px;color:#53645a;margin:14px 0}
+    #fileOpenHelp code{padding:3px 7px;background:#eef2e8;border-radius:4px;color:#234f42;font-family:inherit}
+    #fileOpenHelp a{display:inline-block;background:#234f42;color:white;text-decoration:none;padding:11px 20px;border-radius:7px;font-size:15px;margin:8px 0}
+    #fileOpenHelp .file-help-url{font-size:13px;overflow-wrap:anywhere;color:#69786d}
+  </style>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/controls/OrbitControls.js":"/vendor/OrbitControls.js"}}</script>
+</head>
+<body>
+<section id="fileOpenHelp" hidden aria-label="启动方式说明"><div class="file-help-card">
+  <h1>请从启动入口打开审图工具</h1>
+  <p>当前打开的是网页源文件。零件解析需要先启动本机审图服务。</p>
+  <p>回到 <code>cnc-review</code> 文件夹，双击 <code>启动审图.cmd</code>，程序会自动打开工作台。</p>
+  <p>如果服务已经启动，可以直接点击：</p>
+  <a href="http://127.0.0.1:8766/">打开审图工作台 →</a>
+  <p class="file-help-url">正确网址：http://127.0.0.1:8766/</p>
+</div></section>
+<svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.6 8-4.6M12 12v9M8 5.2l8 4.6"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8l-5-5Z"/><path d="M14 3v6h5M8 14h8M8 17h5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3ZM12 9v5m0 3v.1"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 0 7M4 3v6h6"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><path d="m8 3 8 18M4 7h7m3 0h6M4 17h11m3 0h2M3 12h9m4 0h5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M4 15h16M9 4v16M15 4v16"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1Zm0 0v15"/></symbol>
+</defs></svg>
+<aside class="rail" aria-label="主导航">
+  <a class="brand-mark" href="/" aria-label="制前首页">制<span>前</span></a>
+  <div class="rail-menu">
+    <button class="rail-item active" data-scroll="workspace" aria-label="零件审查" title="零件审查"><svg><use href="#i-cube"/></svg><span>审查</span></button>
+    <button class="rail-item" data-scroll="coveragePanel" aria-label="检查范围" title="检查范围"><svg><use href="#i-layers"/></svg><span>范围</span></button>
+    <button class="rail-item" data-scroll="confirmationPanel" aria-label="工艺确认" title="工艺确认"><svg><use href="#i-file"/></svg><span>确认</span></button>
+  </div>
+  <div class="rail-bottom"><div class="rail-line"></div><span class="version">V 0.7</span><span class="avatar" title="本地工作空间">工</span></div>
+</aside>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="breadcrumb"><strong>制前</strong><span id="workspaceLabel">CNC / 钣金审图</span></div>
+    <div class="topbar-right"><span class="connection" id="connectionStatus"><i></i> 正在连接几何引擎</span></div>
+  </header>
+  <main id="workspace">
+    <section class="page-heading">
+      <div><h1 id="pageTitle">上传零件，查看红色问题</h1><p id="pageIntro">选择材料，开始检查；点击问题可定位到模型。</p></div>
+      <details class="report-menu" id="reportDetails"><summary><svg><use href="#i-file"/></svg>报告<svg class="fold-chevron"><use href="#i-chevron"/></svg></summary><div class="page-actions"><button class="button secondary" id="exportButton" disabled><svg><use href="#i-download"/></svg>导出 JSON</button><button class="button secondary" id="printButton" disabled><svg><use href="#i-print"/></svg>打印报告</button><button type="button" class="button secondary" id="exportBodyBatch" disabled><svg><use href="#i-layers"/></svg>导出分体汇总</button></div></details>
+    </section>
+
+    <div class="review-layout">
+      <aside class="input-column" id="inputColumn">
+        <section class="panel input-panel">
+          <div class="panel-heading"><h2><span class="step-number">01</span> 零件模型</h2><span class="tiny-label">STEP / STP</span></div>
+          <div class="sw-active-model hidden" id="swActiveModel" role="status" aria-live="polite"><span class="sw-file-caption">SolidWorks 活动零件</span><strong id="swDocumentName">等待活动零件</strong><span id="swModelConfiguration" class="sw-model-configuration hidden"></span><p id="swModelStatus">正在连接 SolidWorks…</p></div>
+          <label class="dropzone" id="dropzone" for="fileInput" tabindex="0">
+            <span class="upload-icon"><svg><use href="#i-upload"/></svg></span><strong id="uploadTitle">拖入零件模型</strong><span id="uploadSubtitle">或点击选择 STEP 文件</span><small>支持多实体文件 · 逐个实体审查 · 最大 30 MB</small>
+          </label><input type="file" id="fileInput" accept=".step,.stp" hidden>
+          <section class="body-selection hidden" id="bodySelection" aria-label="实体选择与分体检测">
+            <strong id="bodySelectionTitle">选择要检测的实体</strong>
+            <div class="body-selection-actions"><button type="button" class="text-button" id="selectAllBodies">全选</button><button type="button" class="text-button" id="clearBodySelection">清空勾选</button><span id="bodySelectedCount"></span></div>
+            <div id="bodyChecklist" class="body-checklist" role="group" aria-label="勾选检测范围"></div>
+            <div class="body-run-actions"><button type="button" class="button primary" id="analyzeSelectedBodies">检测勾选实体</button><button type="button" class="button secondary" id="analyzeAllBodies">全部分别检测</button></div>
+            <p class="field-hint" id="bodySelectionHint">复选框选择检测范围；“查看”切换每个实体的模型和结果。</p>
+            <p class="field-hint">勾选实体按当前统一材料和条件检测；材料不同请分批选择。</p>
+          </section>
+          <details class="foldout compact-foldout" id="demoDetails"><summary>试用演示样件<svg class="fold-chevron"><use href="#i-chevron"/></svg></summary><div class="foldout-body"><label class="field-label" for="exampleSelect">演示样件</label><select id="exampleSelect"><option value="">正在读取样件…</option></select><p class="field-hint" id="sampleDescription">选择样件，体验检查与定位。</p></div></details>
+        </section>
+        <div class="sw-only sw-runbar">
+          <button id="swEdit" type="button" aria-expanded="false" aria-controls="swSettings bodySelection"><svg><use href="#i-settings"/></svg><span id="swConditions"></span><svg class="fold-chevron"><use href="#i-chevron"/></svg></button>
+          <button type="button" id="swRepeat"><svg><use href="#i-reset"/></svg>重新检查</button>
+        </div>
+        <section class="panel settings-panel" id="swSettings">
+          <div class="panel-heading"><h2><span class="step-number">02</span> 材料与检查</h2></div>
+          <div class="setting-fields">
+            <label class="field-label" for="process">加工方式</label><select id="process"><option value="cnc">CNC 机加工</option><option value="sheet_metal">钣金 · 下料与折弯</option></select>
+            <label class="field-label" for="material">材料</label><select id="material"><option value="6061">铝合金 6061</option><option value="304">不锈钢 304</option><option value="POM">工程塑料 POM</option><option value="5052" disabled>铝板 5052</option><option value="SPCC" disabled>冷轧钢板 SPCC</option></select>
+            <div class="material-hint" id="materialHint"><span class="material-swatch"></span>通用铝合金 · 适用于切削件</div>
+            <details class="foldout advanced-foldout" id="advancedDetails"><summary>高级检查条件<svg class="fold-chevron"><use href="#i-chevron"/></svg></summary><div class="foldout-body">
+            <label class="field-label" for="reviewMode">审查模式</label><select id="reviewMode"><option value="general" selected>厂家能力未知 · 通用预检</option><option value="supplier">已有厂家参数 · 按条件审查</option></select>
+            <div class="general-mode-info" id="generalModeInfo"><strong>通用参考预检</strong><p>自动试算示例刀具及进刀方向。请向厂家确认实际装备。</p></div>
+            <div id="supplierSettings" class="hidden"><p class="supplier-mode-info">请按加工方确认的刀具和装夹条件填写。以下初始数值仅供编辑参考，不代表任何厂家的实际能力。</p>
+            <label class="field-label" for="minToolDiameter">最小刀具直径 <span>mm</span></label><div class="number-field"><input type="number" id="minToolDiameter" min="0.1" max="50" step="0.1" value="3"><span>mm</span></div>
+            <label class="field-label" for="minWallThickness">薄壁预警阈值 <span>mm</span></label><div class="number-field"><input type="number" id="minWallThickness" min="0.1" max="20" step="0.1" value="1"><span>mm</span></div>
+            <label class="field-label" for="maxDepthDiameterRatio">最大孔深径比</label><div class="number-field"><input type="number" id="maxDepthDiameterRatio" min="1" max="30" step="0.5" value="5"><span>L / D</span></div>
+            <label class="field-label" for="maxToolLength">最大刀具伸出长度</label><div class="number-field"><input type="number" id="maxToolLength" min="1" max="500" step="1" value="40"><span>mm</span></div>
+<label class="field-label" for="fluteLength">刀具刃长（可选）</label><div class="number-field"><input type="number" id="fluteLength" min="0.1" max="500" step="any" placeholder="默认 3 倍刀径，限伸出量"><span>mm</span></div>
+<label class="field-label" for="shankDiameter">刀杆直径（可选）</label><div class="number-field"><input type="number" id="shankDiameter" min="0.1" max="100" step="any" placeholder="默认与刀径相同"><span>mm</span></div>
+<label class="field-label" for="holderDiameter">刀柄直径（可选）</label><div class="number-field"><input type="number" id="holderDiameter" min="1" max="300" step="any" placeholder="默认至少 20"><span>mm</span></div>
+            <div class="label-with-help"><span class="field-label">本次进刀方向</span><span class="help-tip" title="本次仅对选定方向检查。更换装夹方向后可再次运行；不等同于完整机床与刀柄碰撞验证。"><svg><use href="#i-info"/></svg></span></div>
+            <div class="direction-grid" id="directions"><label><input type="radio" name="direction" value="+X"><span>+X</span></label><label><input type="radio" name="direction" value="-X"><span>−X</span></label><label><input type="radio" name="direction" value="+Y"><span>+Y</span></label><label><input type="radio" name="direction" value="-Y"><span>−Y</span></label><label><input type="radio" name="direction" value="+Z" checked><span>+Z</span></label><label><input type="radio" name="direction" value="-Z"><span>−Z</span></label></div>
+            <p class="field-hint">换装夹方向后可重新审查；实际夹具与刀柄需另行确认。</p>
+            </div>
+            </div></details>
+            <details id="bendSettings" class="foldout advanced-foldout hidden"><summary>折弯试算条件（可选）</summary><div class="foldout-body">
+<label class="field-label" for="kFactor">展开 K 因子</label><div class="number-field"><input type="number" id="kFactor" min="0" max="1" step="any" placeholder="示例 0.4"><span>K</span></div>
+<label class="field-label" for="dieOpening">下模 V 槽宽</label><div class="number-field"><input type="number" id="dieOpening" min="1" max="500" step="any" placeholder="示例 8 倍板厚"><span>mm</span></div>
+</div></details>
+          </div>
+          <button class="button primary analyze-button" id="analyzeButton"><svg><use href="#i-target"/></svg><span>开始检查</span><svg class="end-icon"><use href="#i-arrow"/></svg></button>
+          <p class="settings-note" id="settingsNote">通用参考预检，厂家能力待确认。</p>
+        </section>
+        <div class="input-footnote"><svg><use href="#i-info"/></svg><span>模型在本机处理</span></div>
+      </aside>
+
+      <nav class="sw-only sw-nav" aria-label="检查结果">
+        <button type="button" data-sw-page="review" aria-pressed="true">审图<span id="swRiskCount"></span></button>
+        <button type="button" data-sw-page="list" aria-pressed="false">全部记录</button>
+        <button type="button" data-sw-page="price" aria-pressed="false">估价</button>
+        <button type="button" data-sw-page="more" aria-pressed="false">更多</button>
+      </nav>
+      <div class="sw-only sw-body-picker"><label for="swBody">当前实体</label><select id="swBody"></select></div>
+      <div class="model-column">
+        <section class="panel viewer-panel" id="viewerPanel">
+          <div class="model-heading"><div><span class="file-label">当前零件</span><h2 id="modelName">等待载入模型</h2></div><span class="model-badge" id="modelBadge"><span></span> 尚未分析</span></div>
+          <section class="batch-review hidden" id="batchReview" aria-label="分体检测进度与结果">
+            <div class="batch-review-heading"><strong>分体检测</strong><span id="batchProgress" role="status" aria-live="polite"></span><button type="button" class="text-button hidden" id="stopBodyBatch">完成当前实体后停止</button></div>
+            <div id="bodyResultTabs" class="body-result-tabs" role="group" aria-label="切换实体结果"></div>
+            <p>每个实体作为独立零件检测；实体之间的配合、干涉及装配关系需另行检查。</p>
+          </section>
+          <div class="analysis-error hidden" id="analysisError" role="alert"><svg><use href="#i-warning"/></svg><div><strong id="analysisErrorTitle">审查未完成</strong><p id="analysisErrorDetail"></p><p class="error-action" id="analysisErrorAction"></p></div></div>
+          <div class="body-scope hidden" id="bodyScope"><svg><use href="#i-layers"/></svg><span id="bodyScopeText"></span></div>
+          <div class="review-mode-banner" id="reviewModeBanner"><svg><use href="#i-info"/></svg><span id="reviewModeBannerText">通用参考预检 · 厂家能力待确认</span></div>
+          <section id="sheetMetalSummary" class="sheet-summary hidden" aria-label="钣金识别结果"><div class="sheet-summary-title"><strong id="sheetRecognition">等待识别</strong><span>几何预检</span></div><div class="sheet-summary-metrics"><div><span>识别板厚</span><strong id="sheetThickness">—</strong></div><div><span>已识别折弯</span><strong id="sheetBends">—</strong></div><div><span>识别孔</span><strong id="sheetHoles">—</strong></div></div><p id="sheetRecognitionNote">展开与模具碰撞需另行确认。</p></section>
+          <section id="simBar" class="sim-bar" hidden>
+            <strong id="simTitle" aria-live="polite"></strong><button type="button" id="simOpen" aria-expanded="false" aria-controls="simPanel">查看仿真</button>
+          </section>
+          <div class="viewer-toolbar"><div class="view-group" aria-label="标准视角"><button class="view-button active" data-view="iso">等轴</button><button class="view-button" data-view="front">前视</button><button class="view-button" data-view="top">俯视</button><button class="view-button" data-view="right">右视</button></div><div class="tool-group"><button class="icon-button" id="wireframeButton" title="切换线框" aria-label="切换线框" aria-pressed="false"><svg><use href="#i-grid"/></svg></button><button class="icon-button" id="sectionButton" title="切换剖切" aria-label="切换剖切" aria-pressed="false"><svg><use href="#i-cut"/></svg></button><button class="icon-button" id="resetButton" title="复位视图" aria-label="复位视图"><svg><use href="#i-reset"/></svg></button></div></div>
+          <div class="viewer" id="viewer">
+            <div class="sw-only sw-marker" id="swMarker" hidden aria-hidden="true"></div>
+            <canvas id="modelCanvas" aria-label="三维零件模型，可拖动旋转、滚轮缩放及点击问题面"></canvas>
+            <div class="viewer-corner"><span class="viewer-overline">GEOMETRY WORKSPACE</span><span id="viewerMode">实体 · 边线</span></div>
+            <div class="empty-state" id="emptyState"><div class="empty-cube"><svg><use href="#i-cube"/></svg></div><h3>从一个零件开始</h3><p>上传 STEP，或选取左侧样件<br>查看真实几何和加工风险</p><span class="empty-meta">BOUNDARY REPRESENTATION / mm</span></div>
+            <div class="viewer-loading hidden" id="viewerLoading" role="status"><div class="loader-ring"></div><h3 id="progressTitle">正在解析模型</h3><p id="progressText">读取 B-Rep 几何与曲面拓扑</p><div class="progress-track"><div id="progressBar"></div></div><span>复杂模型可能需要更长时间，请稍候。</span></div>
+            <div class="section-control hidden" id="sectionControl"><svg><use href="#i-cut"/></svg><label for="sectionRange">Z 剖切</label><input type="range" id="sectionRange" min="0" max="100" value="50"><span id="sectionValue">50%</span></div>
+            <div class="viewer-bottom"><span><svg><use href="#i-target"/></svg>拖动旋转 · 滚轮缩放 · 右键平移</span><div class="axis-widget" aria-label="坐标轴"><span class="axis-z">Z</span><span class="axis-y">Y</span><span class="axis-x">X</span><i></i></div></div>
+            <div class="face-tooltip hidden" id="faceTooltip"></div>
+          </div>
+          <section id="simPanel" class="sim-panel" hidden>
+            <div id="simTools">
+              <select id="simTarget" aria-label="仿真位置"></select>
+              <button id="simCompare" class="sim-compare" type="button" hidden></button>
+              <div class="sim-motion"><button type="button" id="simPlay">播放进刀</button><input aria-label="刀具进刀进度" type="range" min="0" max="1000" value="1000" id="simRange"><button type="button" id="simHit">干涉位</button></div>
+            </div>
+            <div id="simBend" hidden>
+              <svg viewBox="0 0 300 110" role="img" aria-label="折弯截面与下模支点示意"><path id="dieLine" fill="none" stroke="#97a9aa" stroke-width="3"/><path id="bendLine" fill="none" stroke="#22765e" stroke-width="4"/></svg>
+              <div class="sim-motion"><button type="button" id="bendPlay">播放折弯</button><input id="bendRange" type="range" min="0" aria-label="折弯角度进度"><span id="bendAngle"></span></div>
+            </div>
+            <b id="simFact"></b><p id="simDetail"></p><p id="simReason"></p>
+            <details><summary>试算条件与范围</summary><p id="simScope"></p></details>
+          </section>
+          <section id="swFinding" class="sw-only sw-finding" aria-label="当前问题">
+            <div class="sw-finding-head">
+              <span id="swSeverity"></span><span id="swPosition"></span>
+              <div id="swArrows">
+                <button id="swPrev" type="button" aria-label="上一项" title="上一项"><svg><use href="#i-chevron"/></svg></button>
+                <button id="swNext" type="button" aria-label="下一项" title="下一项"><svg><use href="#i-chevron"/></svg></button>
+              </div>
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <h2 id="swFindingTitle"></h2>
+              <p id="swMeasure"></p>
+              <p id="swAction"></p>
+            </div>
+            <div class="sw-finding-tools">
+              <button id="swLocate" type="button" aria-pressed="false"><svg><use href="#i-target"/></svg><span id="swLocateText">透视定位</span></button>
+              <button id="swDetails" type="button">检测详情<svg><use href="#i-chevron"/></svg></button>
+            </div>
+          </section>
+          <div class="viewer-legend"><span><i class="legend-dot base"></i>未标记区域</span><span><i class="legend-dot risk"></i>风险区域</span><span><i class="legend-dot info"></i>待复核提示</span><span><i class="legend-dot located"></i>当前定位（描边）</span><span class="legend-tip">点击问题，定位对应区域</span></div>
+          <details class="foldout stats-foldout" id="modelStatsDetails"><summary>模型数据<svg class="fold-chevron"><use href="#i-chevron"/></svg></summary><div class="model-stats" id="modelStats"><div><span>包围盒 / mm</span><strong id="statDimensions">— × — × —</strong></div><div><span>实体体积 / mm³</span><strong id="statVolume">—</strong></div><div><span>曲面 / 实体</span><strong id="statFaces">— / —</strong></div><div><span>几何有效性</span><strong id="statValid">待检查</strong></div></div></details>
+        </section>
+        <details class="panel direction-review-panel foldout" id="directionReviewPanel"><summary class="panel-heading"><h2><svg><use href="#i-target"/></svg> 六向几何观察</h2><span class="text-tag" id="directionReviewStatus">待分析</span><svg class="fold-chevron"><use href="#i-chevron"/></svg></summary><p class="direction-intro">采样只检查所选实体自遮挡，不等于刀具或夹具可达性。</p><div class="observation-directions" id="observationDirections"><button type="button" disabled>+X<span>待分析</span></button><button type="button" disabled>−X<span>待分析</span></button><button type="button" disabled>+Y<span>待分析</span></button><button type="button" disabled>−Y<span>待分析</span></button><button type="button" disabled>+Z<span>待分析</span></button><button type="button" disabled>−Z<span>待分析</span></button></div><div class="observation-selection"><p id="directionSelectionText">尚未选择观察方向。</p><button type="button" class="text-button hidden" id="clearObservation">清除观察高亮</button></div><details class="direction-details" id="directionDetails"><summary>查看观察方法与覆盖范围</summary><div class="direction-method hidden" id="directionMethod"></div><div class="direction-limitations" id="directionLimitations"><svg><use href="#i-info"/></svg><p>不是刀具或夹具扫掠检查，不能凭可见率判断能否机加工。</p></div></details></details>
+        <details class="panel coverage-panel foldout" id="coveragePanel"><summary class="panel-heading"><h2><svg><use href="#i-layers"/></svg> 检查范围与边界</h2><span class="text-tag">可追溯规则</span><svg class="fold-chevron"><use href="#i-chevron"/></svg></summary><div class="review-context hidden" id="reviewContextPanel"></div><div class="coverage-list" id="coverageList"><div class="coverage-placeholder">完成审查后，将列出已执行的规则及尚需确认的项目。</div></div><div class="analysis-assumptions" id="assumptions"><svg><use href="#i-info"/></svg><p>几何检查用于发现潜在问题。公差、表面粗糙度、材料状态与装夹可行性需结合图纸和工艺确认。</p></div></details>
+      </div>
+
+      <aside class="results-column">
+        <section class="panel results-panel"><div class="panel-heading results-heading"><h2>审查结果</h2><span class="result-total" id="resultTotal">— 项</span></div>
+          <div class="review-summary" id="reviewSummary"><span class="summary-symbol"><svg><use href="#i-target"/></svg></span><div><strong id="summaryTitle">等待运行审查</strong><p id="summaryText">基于实际几何，逐项检查加工风险。</p></div></div>
+          <div id="reviewStatusDetails" class="review-status-details hidden"></div>
+          <div class="issue-metrics"><button class="metric" data-filter="critical"><span><i class="legend-dot critical"></i>障碍</span><strong id="criticalCount">—</strong></button><button class="metric" data-filter="warning"><span><i class="legend-dot warning"></i>风险</span><strong id="warningCount">—</strong></button><button class="metric" data-filter="info"><span><i class="legend-dot info"></i>待复核</span><strong id="infoCount">—</strong></button></div>
+          <div class="issue-filter"><button class="filter-button active" data-filter="priority">重点问题</button><button class="filter-button" data-filter="all">全部记录</button><span id="issueFilterLabel">点击定位</span><button class="text-button hidden" id="clearSelection">清除选择</button></div>
+          <div class="issue-list" id="issueList"><div class="results-empty"><svg><use href="#i-file"/></svg><strong>让模型告诉你问题在哪</strong><p>审查后，这里会显示问题位置、<br>实测值及可操作的修改建议。</p></div></div>
+          <div class="results-footer" id="resultsFooter"><svg><use href="#i-clock"/></svg><span>尚无审查记录</span></div>
+        </section>
+        <section class="panel price-panel" id="pricePanel" aria-label="当前实体价格估算">
+          <div class="price-heading"><h2>价格估算</h2><label class="price-quantity" for="priceQuantity">数量<input type="number" id="priceQuantity" min="1" max="100000" step="1" value="1" inputmode="numeric" aria-label="本批数量"></label></div>
+          <p class="price-summary" id="priceSummary">检查模型后估算</p>
+          <div class="price-ranges" aria-label="人民币参考预算"><div><span>单件</span><strong id="priceUnit">—</strong></div><div><span>本批</span><strong id="priceBatch">—</strong></div></div>
+          <p class="price-note" id="priceNote">参考预算，非厂家报价</p>
+          <div class="price-error hidden" id="priceError" role="status"></div>
+          <details class="price-details" id="priceDetails"><summary>明细与费率<svg class="fold-chevron"><use href="#i-chevron"/></svg></summary><div class="price-details-body">
+            <h3>成本明细</h3><div class="price-breakdown" id="priceBreakdown"><p class="price-placeholder">暂无成本明细</p></div>
+            <h3>主要影响因素</h3><ul class="price-drivers" id="priceDrivers"><li>检查后列出主要影响因素</li></ul>
+            <div class="price-rates-heading"><h3>预算条件</h3><button type="button" class="text-button" id="priceResetRates" disabled>恢复示例费率</button></div>
+            <p class="price-rate-hint">示例费率待厂家校准，可按实际报价修改。</p>
+            <div class="price-rate-fields"><label for="priceMaterialRate"><span>材料单价 <small>元/kg</small></span><input type="number" id="priceMaterialRate" min="0" step="any" placeholder="按材料载入" inputmode="decimal" disabled></label><label for="priceMachineRate"><span>机加工费率 <small>元/小时</small></span><input type="number" id="priceMachineRate" min="0" step="any" placeholder="待载入" inputmode="decimal" disabled></label><label for="priceAllowance"><span>毛坯每侧余量 <small>mm</small></span><input type="number" id="priceAllowance" min="0" max="1000" step="any" value="2" inputmode="decimal" disabled></label><label for="priceSetupCount"><span>预计装夹次数</span><input type="number" id="priceSetupCount" min="1" max="100" step="1" value="2" inputmode="numeric" disabled></label></div>
+            <h3>估算假设</h3><ul class="price-assumptions" id="priceAssumptions"><li>材料沿用当前实体的有效检测结果。</li><li>公差、表面处理及实际工艺会影响厂家报价。</li></ul>
+          </div></details>
+        </section>
+        <details class="panel confirmation-panel foldout" id="confirmationPanel"><summary class="panel-heading"><h2>交厂家前审图清单</h2><span class="text-tag" id="confirmationProgress">0/7 已记录</span><svg class="fold-chevron"><use href="#i-chevron"/></svg></summary><p class="confirmation-intro">补齐需要与加工方对齐的要求，随当前实体报告导出。“已记录”仅表示填写了文字，仍需人工复核。</p><div class="manufacturing-checklist hidden" id="manufacturingChecklist"></div><div class="confirmation-list"><label><span>公差要求 <em id="confirmToleranceStatus" class="note-status">待补充</em></span><textarea id="confirmTolerance" rows="2" placeholder="关键尺寸、公差等级、形位要求…"></textarea></label><label><span>表面粗糙度 <em id="confirmFinishStatus" class="note-status">待补充</em></span><textarea id="confirmFinish" rows="2" placeholder="配合面、密封面及外观面要求…"></textarea></label><label><span>螺纹与特殊工艺 <em id="confirmThreadStatus" class="note-status">待补充</em></span><textarea id="confirmThread" rows="2" placeholder="螺纹规格、有效深度、热处理…"></textarea></label><label><span>装夹与设备 <em id="confirmFixtureStatus" class="note-status">待补充</em></span><textarea id="confirmFixture" rows="2" placeholder="基准、翻面次序、夹持余量…"></textarea></label><label><span>工艺路线 <em id="confirmProcessStatus" class="note-status">待补充</em></span><textarea id="confirmProcess" rows="2" placeholder="毛坯、工序先后、翻面及特殊加工…"></textarea></label><label><span>去毛刺、清洁与后处理 <em id="confirmDeburrStatus" class="note-status">待补充</em></span><textarea id="confirmDeburr" rows="2" placeholder="锐边、孔口去毛刺、清洗、涂层要求…"></textarea></label><label><span>检验要求 <em id="confirmInspectionStatus" class="note-status">待补充</em></span><textarea id="confirmInspection" rows="2" placeholder="检验基准、量具、抽检与报告要求…"></textarea></label></div><div class="confirmation-note"><span class="note-dot"></span>记录完整不等于已验证或可投产，需与加工方复核。</div></details>
+      </aside>
+    </div>
+    <footer class="page-footer"><span>制前 <b>·</b> CNC 设计审查工作台</span><span>几何依据清晰，工艺决策有据。</span></footer>
+  </main>
+</div>
+<div class="toast hidden" id="toast" role="alert"></div>
+<div id="printReport" class="print-report"></div>
+<script type="module">if (location.protocol !== 'file:') import('/app.js');</script>
+</body>
+</html>

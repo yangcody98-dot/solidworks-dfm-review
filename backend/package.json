@@ -1,0 +1,14 @@
+{
+  "name": "cnc-review-geometry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test ../tests/feasibility.test.mjs ../tests/geometry.test.mjs ../tests/accessibility.test.mjs ../tests/prismatic-pockets.test.mjs ../tests/curved-surface-review.test.mjs ../tests/sheet-metal-review.test.mjs ../tests/split-cylindrical-holes.test.mjs",
+    "samples": "node ../tests/generate-samples.mjs",
+    "evidence": "node ../tests/save-geometry-evidence.mjs"
+  },
+  "dependencies": {
+    "opencascade.js": "1.1.1"
+  }
+}
