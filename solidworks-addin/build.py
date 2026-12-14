@@ -77,7 +77,7 @@ def build(output, base=None):
     references += [stage/name for name in PIAS]
     references += [stage/"Microsoft.Web.WebView2.Core.dll",stage/"Microsoft.Web.WebView2.WinForms.dll"]
     compile_cs(sorted((ROOT/"src").glob("*.cs")),stage/"Zhiqian.SolidWorks.Review.dll",references)
-    copy(ROOT/"使用说明.txt", stage/"安装说明.txt")
+    copy(ROOT/"INSTALL-EN.txt", stage/"安装说明.txt")
     manifest = {"product":"制前 SOLIDWORKS 设计审查", "version":VERSION, "offline":True,
                 "pluginProtocol":1,"host":"SOLIDWORKS 2025 SP2 x64", "port":8770,
                 "taskPane":"compact-review","installerRevision":3,

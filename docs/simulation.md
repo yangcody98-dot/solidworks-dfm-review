@@ -1,6 +1,6 @@
 # How the manufacturing checks work
 
-English · [简体中文](simulation.zh-CN.md)
+[Project overview](../README.md) · [Review a part](../solidworks-addin/USER-GUIDE.md)
 
 ## Tool access
 
@@ -8,9 +8,9 @@ Open CASCADE reads one solid at a time. The engine builds a triangle mesh and a 
 
 For each straight approach, the engine transforms triangles into tool coordinates. It clips triangles to the start plane of each tool section and measures the minimum distance of the projected area from the tool axis. A ball end mill also uses a sphere-to-triangle distance test. This checks the path from outside the body to the sampled point.
 
-**General mode** tries sample mill diameters of 6, 3, 2 and 0.8 mm. Bores use a flat-ended envelope of the same diameter, excluding the drill point. By default, the shank matches the cutter diameter and the cylindrical holder diameter is the larger of 20 mm and the cutter diameter plus 4 mm. The search considers applicable principal axes, 20 inclined directions and the local surface normal. It can stop at the first clear pose. Different points may require different setups.
+**General · sample tools** tries sample mill diameters of 6, 3, 2 and 0.8 mm. Bores use a flat-ended envelope of the same diameter, excluding the drill point. By default, the shank matches the cutter diameter and the cylindrical holder diameter is the larger of 20 mm and the cutter diameter plus 4 mm. The search considers applicable principal axes, 20 inclined directions and the local surface normal. If the initial poses are blocked, the search can try 60% more stickout. It can stop at the first clear pose. Different points may require different setups.
 
-**Shop mode** checks the entered limits. If only the shank or holder interferes, the engine may test a matching shank diameter, a longer stickout in whole millimeters or another approach. The comparison uses a new local sweep. It keeps the original inputs and verdict. Confirm tool availability and rigidity with the shop.
+**Shop · specified limits** checks the entered limits. If only the shank or holder interferes, the engine may test a matching shank diameter, a longer stickout in whole millimeters or another approach. The comparison uses a new local sweep. It keeps the original inputs and verdict. Confirm tool availability and rigidity with the shop.
 
 ## First interference
 
@@ -18,7 +18,7 @@ The search repeatedly bisects the approach and tests the path from outside the b
 
 The engine evaluates up to 180 targets per solid and refines up to 36 blocked locations, prioritizing one per affected face. If it reaches a time or intersection limit, it keeps completed checks. **First hit** marks the first detected overlap above the mesh tolerance. **Interference** alone marks a known overlap without locating the earliest one.
 
-The simulation excludes stock removal, complete machining paths, workholding, continuous multi-axis motion, cutting forces and vibration.
+For a rectangular pocket, the check samples the center and four points near the corners. A clear center can coexist with blocked corners. The simulation excludes stock removal, complete machining paths, workholding, continuous multi-axis motion, cutting forces and vibration.
 
 ## Sheet metal
 

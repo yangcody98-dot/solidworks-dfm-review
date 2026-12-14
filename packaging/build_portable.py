@@ -144,7 +144,7 @@ def build(output: Path):
     if node_platform != "win32-x64":
         raise RuntimeError("Expected the verified win32-x64 Node runtime")
     copy_file(PROJECT / "packaging" / "portable_start.py", target / "portable_start.py")
-    copy_file(PROJECT / "packaging" / "使用说明.txt", target / "使用说明.txt")
+    copy_file(PROJECT / "packaging" / "USER-GUIDE.txt", target / "USER-GUIDE.txt")
     for source in (PROJECT / "packaging" / "licenses").rglob("*"):
         if source.is_file():
             copy_file(source, target / "licenses" / source.relative_to(PROJECT / "packaging" / "licenses"))

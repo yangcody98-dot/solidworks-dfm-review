@@ -19,7 +19,7 @@ ADDIN_SHA256 = "ebc81625f27abbc7788ceca6ea4177b07ed54afc0fc1b94b5b67ff6d5a9dd8ea
 FOLDER = "Zhiqian-SolidWorks-Review-0.12.0"
 PACKAGE_NAME = "制前-SW审图插件-v0.12.0-安装包.zip"
 
-README = (Path(__file__).parent / "使用说明.txt").read_text(encoding="utf-8-sig")
+USER_GUIDE = (Path(__file__).parent / "USER-GUIDE.md").read_text(encoding="utf-8-sig")
 
 
 def digest(data: bytes) -> str:
@@ -47,7 +47,7 @@ def main() -> None:
     files = {
         SETUP_NAME: setup,
         "00-Install-English.txt": (Path(__file__).parent / "INSTALL-EN.txt").read_text(encoding="utf-8").replace("\n","\r\n").encode("utf-8-sig"),
-        "01-安装与使用.txt": README.replace("\n", "\r\n").encode("utf-8-sig"),
+        "01-User-Guide.md": USER_GUIDE.replace("\n", "\r\n").encode("utf-8-sig"),
         "02-WebView2-Runtime.url": (
             "[InternetShortcut]\r\nURL=https://developer.microsoft.com/microsoft-edge/webview2/\r\n"
         ).encode("ascii"),

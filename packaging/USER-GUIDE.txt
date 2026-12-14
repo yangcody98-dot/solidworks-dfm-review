@@ -1,0 +1,49 @@
+CNC Design Review | Standalone Windows package
+CNC machining and sheet metal
+
+This guide covers the portable browser edition. It runs on Windows 10 or 11
+on an x64 Intel or AMD computer with Chrome or Edge. Python, Node.js,
+the geometry engine and browser dependencies are included. Reviews work
+offline and do not require SOLIDWORKS.
+
+Start a review
+1. Extract the entire ZIP to a writable folder. Keep app and runtime
+   together with the launcher.
+2. Double-click the .cmd file in the extracted folder. Keep its window
+   open while you work. If the browser does not open, go to
+   http://127.0.0.1:8767/
+3. Select English, then choose CNC machining or Sheet metal. Select a STEP
+   or STP file up to 30 MB, choose the material and select Run check.
+   The geometry engine may take a moment to load on the first run.
+4. Select a finding to see the affected area in red. Export your report
+   before refreshing the page or closing the browser.
+
+What the results mean
+CNC checks include tool access, holes and thin walls. Adjust quantity and
+rates in Cost for a budget estimate in CNY. Special processes, tax and
+shipping are excluded.
+
+Sheet metal checks include thickness, cylindrical bends and some hole
+clearances. Confirm production flat patterns, nesting, die interference
+and bend sequence with the fabricator. Request a separate quote for cutting,
+bending and finishing.
+
+A clear result covers only the geometry and conditions checked. Confirm
+toolpaths, fixturing, tolerances, surface finish and price with the shop.
+
+Stop or troubleshoot
+The launcher reuses an existing portable session when available. Closing
+the browser leaves the service running. Press Ctrl+C in the original
+launcher window or close that window to stop the service.
+
+If startup fails, read the message in the window and check
+app/.runtime/server.log. Contact your administrator if another program
+is using port 8767. The launcher leaves unrelated processes running.
+
+Data and licenses
+Models are processed locally. The distribution contains generated sample
+parts and excludes private models, prior uploads and review history.
+Exported reports may include dimensions, file names, notes and meshes.
+
+Keep the notices in licenses/, app/THIRD-PARTY-NOTICES.md,
+runtime/python/LICENSE.txt and the individual dependency folders.

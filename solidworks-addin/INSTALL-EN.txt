@@ -1,24 +1,57 @@
 SOLIDWORKS DFM Review 0.12.0
 CNC machining and sheet metal | Windows x64
 
+Before you start
+The target host is SOLIDWORKS 2025 SP2 on 64-bit Windows. Other versions
+have not been verified. The add-in needs .NET Framework 4.8 and Microsoft
+Edge WebView2 Evergreen Runtime. The ZIP includes the geometry service,
+Python and Node.js. Once the prerequisites are installed, reviews run offline.
+
+If a runtime is missing, use the official x64 WebView2 Evergreen Standalone
+Installer or the .NET Framework 4.8 Runtime, as appropriate.
+https://developer.microsoft.com/microsoft-edge/webview2/
+https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48
+
+Verify the download
+The installer is unsigned. Download the ZIP and its .sha256 file from the
+same release. From the download folder, open PowerShell and run
+
+  Get-FileHash .\Zhiqian-SolidWorks-Review-0.12.0-win-x64.zip -Algorithm SHA256
+
+Compare the entire hash with the value in the .sha256 file. Stop if the
+values differ. If your organization restricts unsigned installers, contact
+your administrator.
+
 Install or upgrade
-1. Save your documents and exit all SOLIDWORKS sessions.
-2. Extract the ZIP and run Zhiqian-SolidWorks-Review-0.12.0-Setup.exe.
-3. Confirm the Windows administrator prompt and choose Install or repair.
-4. Open SOLIDWORKS and enable 制前 · 零件设计审查 in Tools → Add-Ins.
-5. Open a part and select the green checkmark in the right task pane.
-6. Choose English in the upper right. Choose 中文 to switch back.
+1. Save your work and exit every SOLIDWORKS session.
+2. Extract the entire ZIP and run Zhiqian-SolidWorks-Review-0.12.0-Setup.exe.
+3. Approve the Windows administrator prompt and choose Install or repair.
+4. In SOLIDWORKS, open Tools > Add-Ins and enable the Zhiqian add-in under
+   your own Windows account. The registered name is in Simplified Chinese.
+   Look for Zhiqian.SolidWorks.Review.dll in the add-in path.
+5. Open a part and select the green checkmark on the right.
+6. Choose English in the upper-right corner. Use the same button to return
+   to Simplified Chinese. The English task pane shows Review 0.12.
 
-The initial interface is in Simplified Chinese. The task pane remembers your preference in the local WebView2 profile. The standalone browser uses its own preference. Some native installation and system messages are in Chinese.
+The first launch uses Simplified Chinese. WebView2 saves the language for
+this Windows profile. A standalone browser saves its own language choice.
+Some native installation and system messages remain in Chinese.
 
-Review a part
-Select CNC machining or Sheet metal and confirm the material. If shop limits are unknown, use General mode and select Check active part. Select a finding to locate its faces in the add-in. Simulation shows sampled approaches or an eligible single bend. Compare trials only at the indicated sample. Confirm actual toolpaths, clamping, machine travel, die geometry and drawing requirements with the shop.
+Run a check
+Select CNC machining or Sheet metal, confirm the material and choose Check
+active part. For unknown CNC tooling, use General with sample tools.
+Select a finding to inspect the relevant faces in the task pane. Confirm
+actual toolpaths, fixtures, machine travel, dies and drawing requirements
+with the shop before releasing a part.
 
-Privacy
-The geometry service runs locally on port 8770. Reports may contain file names, notes, dimensions and a complete mesh. Share only synthetic examples when reporting problems.
-
-Requirements
-Target host SOLIDWORKS 2025 SP2, Windows x64, .NET Framework 4.8 and Microsoft Edge WebView2 Evergreen. The ZIP includes the analysis runtime. The installer is unsigned. Check the published SHA-256 before installation.
-
-Troubleshooting
-If the previous version remains visible, save and exit every SOLIDWORKS session before reopening. If port 8770 is already occupied, check with your administrator. Keep the installer for repairs and removal. To roll back, close SOLIDWORKS, uninstall this version, and use the previous installer to register the older build again.
+Troubleshooting and removal
+- Missing panel or old version visible? Save and exit every SOLIDWORKS
+  session. Restart SOLIDWORKS and check Tools > Add-Ins again.
+- Service unavailable? The add-in uses 127.0.0.1 on port 8770. If the port
+  remains occupied after restarting, contact your administrator.
+- Local logs are in %LocalAppData%\ZhiqianReview\Logs. Reports can contain
+  file names, dimensions, notes and a complete mesh. Use synthetic examples
+  for public bug reports.
+- Keep the installer. Close SOLIDWORKS, run setup for the same version and
+  choose the repair or uninstall option. To revert, uninstall 0.12.0 and
+  run Install or repair from the previous version's installer.

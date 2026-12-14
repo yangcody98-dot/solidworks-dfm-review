@@ -1,10 +1,19 @@
 # SOLIDWORKS DFM Review for CNC Machining and Sheet Metal
 
-English · [简体中文](README.zh-CN.md)
+Find hard-to-reach pockets, thin walls and unsupported bends before sending a part to a shop. Review the active part in the SOLIDWORKS 2025 task pane or open a STEP file in a local browser. Select a finding to see the affected faces in red and read a suggested fix.
 
-Check a part for manufacturing risks before sending it to a machine shop. Open the active part in the SOLIDWORKS 2025 task pane, or review a STEP file in a local browser. Select a finding to highlight the affected faces and compare a possible fix.
+[Installation](solidworks-addin/INSTALL-EN.txt) · [First review](solidworks-addin/USER-GUIDE.md) · [Simulation limits](docs/simulation.md) · [Windows build](docs/build.md)
 
 **[Download v0.12.0 for Windows x64](https://github.com/yangcody98-dot/solidworks-dfm-review/releases/download/v0.12.0/Zhiqian-SolidWorks-Review-0.12.0-win-x64.zip)** · [Release notes](https://github.com/yangcody98-dot/solidworks-dfm-review/releases/tag/v0.12.0) · [SHA-256 checksum](https://github.com/yangcody98-dot/solidworks-dfm-review/releases/download/v0.12.0/Zhiqian-SolidWorks-Review-0.12.0-win-x64.zip.sha256)
+
+## Check your first part
+
+1. Open a part in SOLIDWORKS, select the green checkmark in the right task pane and choose **English**.
+2. Select **CNC machining** or **Sheet metal** and choose the material. For CNC, leave **General · sample tools** selected if you do not know the shop's tooling.
+3. Select **Check active part**. For a multibody part, select the bodies to review together under the same material and settings.
+4. Select a red face or a finding to see the measured dimensions and suggested change. The highlights appear in the task pane. The original CAD model keeps its appearance.
+
+To try an example without opening your own CAD file, [run the web app](#run-the-local-web-app-from-source) and select **Try a sample**. Start with **Deep rectangular pocket** for CNC or **Hole near bend** for sheet metal.
 
 ## Can the tool reach the pocket floor?
 
@@ -12,18 +21,22 @@ This sample pocket is **26 mm deep and 4 mm wide**. A 3 mm end mill fits through
 
 | Original setup · 10 mm stickout | Alternative · 27 mm stickout |
 | --- | --- |
-| ![The holder meets the pocket rim before the tool reaches the floor](docs/tool-first-en.png) | ![The longer tool reaches the same sample point](docs/tool-alt-en.png) |
+| ![The holder meets the pocket rim before the tool reaches the floor](docs/tool-first-en.png) | ![The same tool reaches the sample point with greater stickout](docs/tool-alt-en.png) |
 
 These task pane screenshots use a synthetic STEP model in a browser test. Confirm tool rigidity, workholding and the complete cutting path before adopting a longer stickout.
+
+## Will the short flange stay supported?
+
+In the **Hole near bend** sample, the short flange stays supported with a 16 mm V-die opening. Change the opening to 56 mm and the first sampled loss of support appears near **72°**. The hole is still close to the bend in both cases. [See the sample settings and steps](solidworks-addin/USER-GUIDE.md).
 
 ## Install and switch languages
 
 1. Save your work and exit every SOLIDWORKS session. Download and extract the Windows ZIP.
 2. Run `Zhiqian-SolidWorks-Review-0.12.0-Setup.exe` and choose **Install or repair**. The installer is unsigned and requires administrator access for machine-wide add-in registration.
-3. Open **Tools → Add-Ins** in SOLIDWORKS and enable **制前 · 零件设计审查**. Open a part and select the green checkmark on the right.
-4. Select **English** in the upper-right corner. Select **中文** to return to Simplified Chinese. The task pane remembers your choice locally. Switching languages preserves your review, selections, estimates and notes.
+3. Open **Tools → Add-Ins** in SOLIDWORKS and enable the Zhiqian add-in. The registered name is in Simplified Chinese. To identify it, look for `Zhiqian.SolidWorks.Review.dll` in the add-in path.
+4. Open a part and select the green checkmark on the right. The panel starts in Simplified Chinese. Select **English** in the upper-right corner to switch languages. Select the same button again to switch back. The task pane remembers your choice locally. Switching languages preserves your review, selections, estimates and notes.
 
-The add-in targets SOLIDWORKS 2025 SP2 on Windows x64. It requires .NET Framework 4.8 and Microsoft Edge WebView2 Evergreen. The ZIP includes the analysis runtime and [installation instructions](solidworks-addin/INSTALL-EN.txt). Some native setup and system messages remain in Chinese.
+The add-in targets SOLIDWORKS 2025 SP2 on Windows x64. It requires .NET Framework 4.8 and Microsoft Edge WebView2 Evergreen. The ZIP includes the analysis runtime. See the [installation and troubleshooting guide](solidworks-addin/INSTALL-EN.txt). Some native setup and system messages remain in Chinese.
 
 ## What the checks cover
 
@@ -69,4 +82,10 @@ python -X utf8 -m unittest discover -s tests
 python -X utf8 -m unittest discover -s solidworks-addin/tests
 ```
 
-See the [Windows build guide](docs/build.md) and [third-party notices](THIRD-PARTY-NOTICES.md). This independent project has no affiliation with Dassault Systèmes. Third-party licenses apply to their respective components. No open-source license has been selected for the project itself.
+## Further reading
+
+- [Build the Windows add-in](docs/build.md) and [verify the installer payload](solidworks-addin/installer/README.md)
+- [Use the standalone Windows package](packaging/USER-GUIDE.txt)
+- [Third-party notices](THIRD-PARTY-NOTICES.md) and [geometry library sources](packaging/licenses/README-LICENSES.md)
+
+This independent project has no affiliation with Dassault Systèmes. Third-party licenses apply to their respective components. No open-source license has been selected for the project itself.
