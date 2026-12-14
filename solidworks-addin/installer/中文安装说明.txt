@@ -1,9 +1,9 @@
-制前 · SOLIDWORKS 零件审图插件 0.11.0
+制前 · SOLIDWORKS 零件审图插件 0.12.0
 
 安装
 1. 需要 Windows x64、已安装并注册的 64 位 SOLIDWORKS、.NET Framework 4.8、Microsoft Edge WebView2 Runtime。
 2. 双击正式安装 EXE，在 Windows UAC 中确认管理员权限，然后点击“安装 / 修复”。安装器不联网、不静默安装运行库，也不关闭 SOLIDWORKS。
-3. 固定安装位置：%ProgramFiles%\ZhiqianReview\SolidWorksAddin\0.11.0。
+3. 固定安装位置：%ProgramFiles%\ZhiqianReview\SolidWorksAddin\0.12.0。
 4. 安装后在 SOLIDWORKS“工具 → 加载项”中启用“制前 · 零件设计审查”。如果加载项列表尚未刷新，请正常重启 SOLIDWORKS。
 5. 加载插件和几何检查是否成功，应以实际 SOLIDWORKS 加载及检查结果为准；安装包哈希通过不代表已完成宿主功能验证。
 

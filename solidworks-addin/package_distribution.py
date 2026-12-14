@@ -12,12 +12,12 @@ import zipfile
 
 
 PROJECT = Path(__file__).resolve().parents[1]
-RELEASE = PROJECT / "releases" / "sw-v011-final"
-SETUP_NAME = "Zhiqian-SolidWorks-Review-0.11.0-Setup.exe"
-SETUP_SHA256 = "eedd3ed341547f3bdacd938aa6e649b8dd17300721c85e16f18c5d07751bdbf3"
-ADDIN_SHA256 = "c9d4d0efeb00ff226942da90d6a1ba233b498abe7c238b57f1e6eb29f0cefa8a"
-FOLDER = "Zhiqian-SolidWorks-Review-0.11.0"
-PACKAGE_NAME = "制前-SW审图插件-v0.11.0-安装包.zip"
+RELEASE = PROJECT / "releases" / "sw-v012-lang"
+SETUP_NAME = "Zhiqian-SolidWorks-Review-0.12.0-Setup.exe"
+SETUP_SHA256 = "fbdba22e4ad74b6d85cd86fde36cd08fde2264920bcc426f3b557f95989b2d13"
+ADDIN_SHA256 = "ebc81625f27abbc7788ceca6ea4177b07ed54afc0fc1b94b5b67ff6d5a9dd8ea"
+FOLDER = "Zhiqian-SolidWorks-Review-0.12.0"
+PACKAGE_NAME = "制前-SW审图插件-v0.12.0-安装包.zip"
 
 README = (Path(__file__).parent / "使用说明.txt").read_text(encoding="utf-8-sig")
 
@@ -41,23 +41,24 @@ def main() -> None:
         if hashes["Zhiqian.SolidWorks.Review.dll"] != ADDIN_SHA256:
             raise RuntimeError("Add-in differs from the verified payload")
         manifest = json.loads(payload.read("payload-manifest.json"))
-        if manifest.get("userDataIncluded") is not False or manifest.get("installerRevision") != 3 or manifest.get("version") != "0.11.0":
+        if manifest.get("userDataIncluded") is not False or manifest.get("installerRevision") != 3 or manifest.get("version") != "0.12.0":
             raise RuntimeError("Unexpected release manifest")
 
     files = {
         SETUP_NAME: setup,
+        "00-Install-English.txt": (Path(__file__).parent / "INSTALL-EN.txt").read_text(encoding="utf-8").replace("\n","\r\n").encode("utf-8-sig"),
         "01-安装与使用.txt": README.replace("\n", "\r\n").encode("utf-8-sig"),
-        "02-运行库下载-WebView2.url": (
+        "02-WebView2-Runtime.url": (
             "[InternetShortcut]\r\nURL=https://developer.microsoft.com/microsoft-edge/webview2/\r\n"
         ).encode("ascii"),
-        "03-运行库下载-NET48.url": (
+        "03-NET48-Runtime.url": (
             "[InternetShortcut]\r\nURL=https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48\r\n"
         ).encode("ascii"),
     }
     files["SHA256SUMS.txt"] = "".join(
         digest(data) + "  " + name + "\n" for name, data in sorted(files.items())
     ).encode("utf-8")
-    output = PROJECT / "releases" / "distribution-v011"
+    output = PROJECT / "releases" / "distribution-v012"
     output.mkdir(exist_ok=False)
     archive_path = output / PACKAGE_NAME
     with zipfile.ZipFile(archive_path, "x", compression=zipfile.ZIP_STORED) as archive:

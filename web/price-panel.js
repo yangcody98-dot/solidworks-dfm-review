@@ -1,3 +1,4 @@
+import {englishEstimate} from './english-report.js';
 import {estimatePrice, PRICE_DEFAULTS, PRICE_MATERIALS} from './price-estimate.js';
 
 const FIELDS={quantity:'priceQuantity',materialPriceKg:'priceMaterialRate',machineHourlyRate:'priceMachineRate',allowance:'priceAllowance',setupCount:'priceSetupCount'};
@@ -16,7 +17,7 @@ function driverValue(value){
 
 // Rates and quantities belong to the current file, body and analyzed material.
 // UI changes never mutate geometry settings or another body's estimate.
-export function createPricePanel({getReport,getKey,isStale,isBusy}){
+export function createPricePanel({getReport,getKey,isStale,isBusy,isEnglish=()=>false}){
   const $=id=>document.getElementById(id);
   const fields=Object.fromEntries(Object.entries(FIELDS).map(([name,id])=>[name,$(id)]));
   const drafts=new Map(),editedRates=new Map();let activeKey=null;
@@ -70,7 +71,8 @@ export function createPricePanel({getReport,getKey,isStale,isBusy}){
       const draft=drafts.get(key)||defaults(report);drafts.set(key,draft);writeDraft(draft);activeKey=key;
     }
     drafts.set(key,readDraft());
-    const estimate=estimateFor(report,getKey(),stale);
+    const raw=estimateFor(report,getKey(),stale);
+    const estimate=isEnglish()?englishEstimate(raw):raw;
     if(estimate.status==='estimated'&&estimate.unitPrice&&estimate.batchPrice){
       $('priceSummary').textContent=estimate.needsManualQuote?'整料CNC粗估 · 待人工核价':'整料CNC粗估 · 可调整费率';
       $('priceUnit').textContent=range(estimate.unitPrice.low,estimate.unitPrice.high);
@@ -90,7 +92,7 @@ export function createPricePanel({getReport,getKey,isStale,isBusy}){
     const drivers=estimate.drivers||[];
     $('priceDrivers').innerHTML=drivers.length?drivers.slice(0,6).map(driver=>`<li><strong>${escape(driver.label)}</strong> ${escape(driverValue(driver.value))}${escape(driver.unit||'')}${driver.detail?`<span>${escape(driver.detail)}</span>`:''}</li>`).join(''):'';
     const assumptions=[...(estimate.manualQuoteReasons||[]),...(estimate.assumptions||[]),...(estimate.exclusions||[])];
-    $('priceAssumptions').innerHTML=assumptions.length?[...new Set(assumptions)].map(item=>`<li>${escape(item)}</li>`).join('')+'<li>成本构成参考：<a href="https://www.rapiddirect.com/blog/cnc-prototyping-cost-calculator/" target="_blank" rel="noopener noreferrer">RapidDirect</a>、<a href="https://www.jlc.com/portal/server_guide_39004.html" target="_blank" rel="noopener noreferrer">嘉立创</a>。默认数值为内部演算假设，非来源报价。</li>':'';
+    $('priceAssumptions').innerHTML=assumptions.length?[...new Set(assumptions)].map(item=>`<li>${escape(item)}</li>`).join('')+(isEnglish()?'<li>Sample rates only. Request a shop quote.</li>':'<li>成本构成参考：<a href="https://www.rapiddirect.com/blog/cnc-prototyping-cost-calculator/" target="_blank" rel="noopener noreferrer">RapidDirect</a>、<a href="https://www.jlc.com/portal/server_guide_39004.html" target="_blank" rel="noopener noreferrer">嘉立创</a>。默认数值为内部演算假设，非来源报价。</li>'):'';
   }
   for(const [name,input] of Object.entries(fields))input.addEventListener('input',()=>{
     const report=getReport();if(report&&activeKey===draftKey(report,getKey())){

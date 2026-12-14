@@ -1,3 +1,5 @@
+import {languageControl,englishText} from './language.js';
+import * as EN from './english-report.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBodyReviews, queueBodyReviews, updateBodyReview, isBodyReviewCurrent, summarizeBodyReviews } from './body-review.js';
@@ -5,6 +7,7 @@ import { deriveReviewStatus, orderedReviewIssues } from './review-status.js';
 import { createPricePanel } from './price-panel.js';
 import { createSwBridge } from './sw-bridge.js';
 
+let english=false,lastReviewError=null;
 const $ = (id) => document.getElementById(id);
 const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon = (name, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -80,10 +83,10 @@ function updateSwHostUi() {
   if(!enabled)return;
   const model=state.swModel;
   $('pageTitle').textContent='当前零件审图';$('pageIntro').textContent='选择工艺与材料，检查当前零件。';
-  $('workspaceLabel').textContent='零件审图 0.11';
-  $('swDocumentName').textContent=model?.fileName||model?.title||'等待活动零件';
+  $('workspaceLabel').textContent='零件审图 0.12';
+  $('swDocumentName').textContent=model?.fileName||model?.title||(english?'Waiting for a part':'等待活动零件');
   $('swDocumentName').title=$('swDocumentName').textContent;
-  $('swModelConfiguration').textContent=model?.configuration?`配置：${model.configuration}`:'';
+  $('swModelConfiguration').textContent=model?.configuration?(english?'Config · ':'配置：')+model.configuration:'';
   $('swModelConfiguration').title=$('swModelConfiguration').textContent;
   $('swModelConfiguration').classList.toggle('hidden',!model?.configuration);
   $('swModelStatus').textContent=!swBridge.ready?'正在连接 SolidWorks…':canAnalyzeSw()?'':model?.title&&!model?.isPart?'请切换到零件文档后检查。':'请在 SW 中打开零件。';
@@ -141,8 +144,8 @@ function syncSwLayout() {
   if(!valid)return;
   const count=report.issues.filter(i=>matchesIssueFilter(i,'priority')).length;
   $('swRiskCount').textContent=count?String(count):'';
-  const process=report.settings?.process==='sheet_metal'?'钣金':'CNC';
-  const mode=resultMode(report)==='supplier'?' · 厂家参数':'';
+  const process=report.settings?.process==='sheet_metal'?(english?'Sheet':'钣金'):'CNC';
+  const mode=resultMode(report)==='supplier'?(english?' · Shop':' · 厂家参数'):'';
   $('swConditions').textContent=process+' · '+($('material').selectedOptions?.[0]?.textContent||report.settings?.material||'')+mode;
   if(multi){
     const signature=settingsSignature();
@@ -150,8 +153,8 @@ function syncSwLayout() {
       const index=Number(body.index), entry=state.bodyReviews.get(index);
       const ok=entry?.status==='success'&&isBodyReviewCurrent(entry,signature);
       const risk=ok?entry.result.issues.filter(i=>matchesIssueFilter(i,'priority')).length:0;
-      const status=ok?(entry.result.feasibility?.title||(risk?risk+' 项重点':'待复核')):bodyStatus(entry,signature);
-      return `<option value="${index}" ${index===state.bodyIndex?'selected':''}>${escapeHtml(body.name||'实体 '+(index+1))} · ${escapeHtml(status)}</option>`;
+      const status=ok&&english?EN.verdictTitle(entry.result.feasibility):ok?(entry.result.feasibility?.title||(risk?risk+' 项重点':'待复核')):bodyStatus(entry,signature);
+      return `<option value="${index}" ${index===state.bodyIndex?'selected':''}>${escapeHtml(bodyLabel(body.name,index))} · ${escapeHtml(english?englishText(status):status)}</option>`;
     }).join('');
     $('swRepeat').disabled=state.busy||!state.checkedBodies.size;
     $('swRepeat').textContent='检查勾选 ('+state.checkedBodies.size+')';
@@ -185,6 +188,7 @@ function swIssues(){
   return current?.severity==='info'?all.filter(i=>i.severity==='info'):all.filter(i=>matchesIssueFilter(i,'priority'));
 }
 function swAdvice(issue,report){
+  if(english)return EN.issueEnglish(issue,report).action;
   const f=type=>report.features?.find(ft=>ft.type===type&&ft.faceIds?.some(id=>issue.faceIds?.includes(id)));
   const limit=issue.threshold;
   const mm=value=>number(value,3)+' mm';
@@ -223,6 +227,7 @@ function stepFinding(delta){
   revealSwFinding(next);
 }
 function swMeasurement(issue,report){
+  if(english)return EN.issueEnglish(issue,report).detail;
   const fmt=v=>number(v,3);
   const feature=type=>report.features?.find(f=>f.type===type&&f.faceIds?.some(id=>issue.faceIds?.includes(id)));
   const ref=report.settings?.reviewMode==='supplier'?'设定':'参考';
@@ -326,11 +331,13 @@ function renderReviewContext() {
     $('sheetBends').textContent=String(review?.bends?.length||0)+' 处';
     $('sheetHoles').textContent=String(review?.holes?.length||0)+' 个';
     $('sheetRecognitionNote').textContent=review?.status==='identified'?'仅已识别几何；展开与模具碰撞需另行确认。':'存在未识别或未覆盖区域，请结合检查范围复核。';
+    if(english)return englishContext(r);
     $('reviewContextPanel').innerHTML=`<strong>${escapeHtml(context.label)}</strong><p>${escapeHtml(context.thresholdBasis)}</p><ul>${(context.pendingConfirmations||[]).map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul>${safeReferenceLinks(context.references)}`;
     $('reviewContextPanel').classList.remove('hidden');return;
   }
   $('reviewModeBannerText').textContent = mode==='general'?'通用预检':'按厂家条件检查';
   const general = mode === 'general';
+  if(english)return englishContext(r);
   const thresholdLabel = general ? '实际采用的通用参考值' : '本次实际采用的参数';
   const thresholds = general
     ? `薄壁参考 ${displayCondition(s.minWall,'mm')}；孔深径比参考 ${displayCondition(s.maxHoleRatio)}；已识别矩形盲腔深宽比参考 ${displayCondition(r.pocketReview?.referenceDepthWidthRatio)}。参考值用于提示风险，不是设备极限。刀径、刀长与装夹方向待厂家确认。`
@@ -342,6 +349,10 @@ function renderReviewContext() {
 }
 function renderReviewStatus() {
   const status=deriveReviewStatus(state.result);
+  if(english){
+    status.title=status.badge=state.result.stats?.valid===false?'Repair geometry':EN.verdictTitle(state.result.feasibility);
+    status.summary=EN.verdictReason(state.result);
+  }
   $('modelBadge').className=`model-badge ${status.tone==='critical'?'blockers':status.tone==='attention'?'has-risk':'limited-checks'}`;
   $('modelBadge').innerHTML=`<span></span> ${escapeHtml(status.badge)}`;
   $('reviewSummary').className=`review-summary ${status.tone==='critical'?'critical':status.tone==='attention'?'risk':'neutral'}`;
@@ -351,7 +362,7 @@ function renderReviewStatus() {
   $('summaryText').textContent=status.status==='geometry_invalid'?'请先修复模型，再重新检查。':priority?'先看红色区域；尚未确认可加工。':state.result?.settings?.process==='sheet_metal'?'还需厂家确认展开、模具与折弯工艺。':'还需厂家确认刀具、装夹和图纸要求。';
   if(state.result.feasibility){
     $('summaryTitle').textContent=status.title;
-    $('summaryText').textContent=state.result.feasibility.reason;
+    $('summaryText').textContent=english?status.summary:state.result.feasibility.reason;
   }
   renderSimulation(state.result);
   $('reviewStatusDetails').innerHTML='<button type="button" class="text-button" data-review-coverage>查看检查范围</button>';
@@ -377,6 +388,14 @@ function renderDirectionReview() {
     $('directionSelectionText').textContent=`${selected.direction}：采样可见 ${observationRatio(selected.coverageRatio)}，遮挡 ${observationCount(selected.blockedSamples)} 个采样点。蓝色高亮 ${state.observationFaceIds.length} 个${blocked?'含遮挡采样点的':'含可见采样点的'}面；未修改厂家进刀设置。`;
   }else $('directionSelectionText').textContent=available?'尚未选择观察方向。点击上方按钮定位采样相关面。':'当前没有可选择的观察结果，完成分析后再查看。';
   $('clearObservation').classList.toggle('hidden',!selected);
+  if(english){
+    const sampling=review?.sampling;
+    $('directionMethod').classList.toggle('hidden',!available);
+    $('directionMethod').textContent=available?'Mesh visibility · '+(sampling?.surfaceSamples??0)+' samples · '+(sampling?.raysTested??0)+' rays':'';
+    $('directionLimitations').textContent='Six axis directions only. Tangential and tilted approaches require a separate tool check.';
+    if(selected)$('directionSelectionText').textContent=selected.direction+' · Visible '+observationRatio(selected.coverageRatio)+' · Blocked samples '+observationCount(selected.blockedSamples);
+    return;
+  }
   const methodTexts=[];
   if(review?.method)methodTexts.push(`方法：${valueText(review.method)}`);
   if(review?.scope)methodTexts.push(`范围：${valueText(review.scope)}`);
@@ -412,6 +431,12 @@ function manufacturingReviewItems(result=state.result) {
   return (Array.isArray(items)?items:[]).filter(item=>item!=null).map(item=>typeof item==='string'?{title:item,detail:''}:{title:item.title||item.name||item.label||item.id||'待复核项目',detail:item.detail||item.description||item.reason||''});
 }
 function renderManufacturingReview() {
+  if(english){
+    const box=$('manufacturingChecklist');
+    box.classList.toggle('hidden',!state.result);
+    box.innerHTML=state.result?'<details><summary>Items for the shop</summary><ul>'+EN.checksForShop.map(t=>'<li>'+escapeHtml(t)+'</li>').join('')+'</ul></details>':'';
+    return;
+  }
   const items=manufacturingReviewItems(),review=state.result?.manufacturingReview||{},references=safeReferenceLinks(review.references);
   $('manufacturingChecklist').innerHTML=items.length?`<details><summary>系统整理的待复核项目（${items.length}）</summary><p>以下项目仍需人工核对，不表示已验证。</p>${review.scope?`<p>${escapeHtml(valueText(review.scope))}</p>`:''}<ul>${items.map(item=>`<li><strong>${escapeHtml(item.title)}</strong>${item.detail?`<span>${escapeHtml(valueText(item.detail))}</span>`:''}<em>待复核</em></li>`).join('')}</ul>${Array.isArray(review.limitations)&&review.limitations.length?`<p>${escapeHtml(review.limitations.map(valueText).join('；'))}</p>`:''}${references?`<div class="reference-links"><span>清单参考依据</span>${references}</div>`:''}</details>`:'';
   $('manufacturingChecklist').classList.toggle('hidden',!items.length);
@@ -430,6 +455,7 @@ function updateBodyScope(body = null) {
   $('bodyScopeText').textContent = visible ? state.result ? `${selectedBodyText(selected)} · 此处仅显示该实体的模型和结论，其他实体请切换查看` : `当前选择实体 ${Number(selected.index)+1}/${selected.count} · 尚无有效检测结论` : '';
 }
 function clearReview() {
+  lastReviewError=null;
   renderSimulation(null);
   faceFindings.clear();
   clearFocus();
@@ -454,7 +480,7 @@ function clearReview() {
   $('sectionControl').classList.add('hidden'); $('faceTooltip').classList.add('hidden'); $('clearSelection').classList.add('hidden');
   $('emptyState').classList.remove('hidden');
   if (state.renderer) $('emptyState').innerHTML = `<div class="empty-cube">${icon('cube')}</div><h3>${state.source==='solidworks'?'SolidWorks 活动零件':state.source?'零件已就绪':'上传你的零件'}</h3><p>${state.source==='solidworks'?'点击“检查当前零件”，查看模型与风险。':state.source?'点击“开始检查”，查看模型与风险。':'支持 STEP / STP 文件'}</p>`;
-  $('modelName').textContent = currentSourceName() || '等待载入模型';
+  $('modelName').textContent = currentSourceName() || (english?'Waiting for a model':'等待载入模型');
   $('modelBadge').className = 'model-badge'; $('modelBadge').innerHTML='<span></span> 尚未完成审查';
   $('viewerMode').textContent='实体 · 边线';
   $('statDimensions').textContent='— × — × —'; $('statVolume').textContent='—'; $('statFaces').textContent='— / —'; $('statValid').textContent='待检查'; $('statValid').className='';
@@ -479,6 +505,7 @@ function clearReview() {
 }
 function showAnalysisError(error) {
   const multiple = error.code === 'MULTIPLE_SOLIDS';
+  lastReviewError=multiple?null:error;
   if (multiple) {
     saveNotes();
     state.bodyIndex = null; state.bodyCount = Number(error.bodyCount) || error.bodies?.length || 0; state.bodies = Array.isArray(error.bodies) ? error.bodies : [];
@@ -495,7 +522,7 @@ function showAnalysisError(error) {
     updateExportAvailability(); updateBodyScope(); return;
   }
   $('analysisErrorTitle').textContent='当前实体审查未完成';
-  $('analysisErrorDetail').textContent=error.message || '模型分析失败，请检查文件和本地服务。';
+  $('analysisErrorDetail').textContent=english?errorEnglish(error):error.message || '模型分析失败，请检查文件和本地服务。';
   $('analysisErrorAction').textContent='当前实体未生成有效结论；可重试该实体，其他已完成实体的结果仍可查看。';
   $('analysisError').classList.remove('hidden');
   $('modelBadge').className='model-badge failed'; $('modelBadge').innerHTML='<span></span> 审查未完成';
@@ -511,7 +538,11 @@ function settingsSignature(settings = getSettings(false)) {
   for(const key of ['kFactor','dieOpening','shankDiameter','fluteLength','holderDiameter'])if(settings[key]!=null)conditions[key]=settings[key];
   return JSON.stringify(conditions);
 }
+function bodyLabel(name,index){
+  return !name||/^实体 [0-9]+$/.test(name)?(english?'Body ':'实体 ')+(index+1):name;
+}
 function bodyStatus(entry, signature) {
+  if(english&&entry?.status==='success'&&isBodyReviewCurrent(entry,signature))return EN.verdictTitle(entry.result.feasibility)+' · '+entry.result.issues.length+' findings';
   if (entry?.status === 'success') return isBodyReviewCurrent(entry,signature) ? `${deriveReviewStatus(entry.result).badge} · ${entry.result.issues.length} 条记录` : '上次结果 · 待重检';
   return {idle:'未检测',queued:'排队中',running:'检测中',error:'检测失败'}[entry?.status] || '未检测';
 }
@@ -525,12 +556,12 @@ function renderBodyReviews() {
   $('bodySelectionTitle').textContent=`已拆分为 ${state.bodyCount} 个实体`;
   $('bodySelectedCount').textContent=`已勾选 ${state.checkedBodies.size} 个`;
   $('bodyChecklist').innerHTML=state.bodies.map(body=>{
-    const index=Number(body.index), entry=state.bodyReviews.get(index), name=body.name||`实体 ${index+1}`;
-    return `<div class="body-choice${state.bodyIndex===index?' active':''}"><label><input type="checkbox" data-body-check="${index}" aria-label="检测实体 ${index+1}" ${state.checkedBodies.has(index)?'checked':''} ${state.busy?'disabled':''}><span><strong>${escapeHtml(name)}</strong><small>${(body.dimensions||[]).map(x=>number(x,1)).join(' × ')} mm · ${number(body.volume,1)} mm³</small><em class="body-status ${entry?.status||'idle'} ${bodyOutcomeClass(entry)}">${escapeHtml(bodyStatus(entry,signature))}</em></span></label><button type="button" class="text-button" data-body-view="${index}" aria-label="查看实体 ${index+1}" ${state.busy?'disabled':''}>查看</button></div>`;
+    const index=Number(body.index), entry=state.bodyReviews.get(index), name=bodyLabel(body.name,index);
+    return `<div class="body-choice${state.bodyIndex===index?' active':''}"><label><input type="checkbox" data-body-check="${index}" aria-label="检测实体 ${index+1}" ${state.checkedBodies.has(index)?'checked':''} ${state.busy?'disabled':''}><span><strong translate="no">${escapeHtml(name)}</strong><small>${(body.dimensions||[]).map(x=>number(x,1)).join(' × ')} mm · ${number(body.volume,1)} mm³</small><em class="body-status ${entry?.status||'idle'} ${bodyOutcomeClass(entry)}">${escapeHtml(bodyStatus(entry,signature))}</em></span></label><button type="button" class="text-button" data-body-view="${index}" aria-label="查看实体 ${index+1}" ${state.busy?'disabled':''}>查看</button></div>`;
   }).join('');
   $('bodyResultTabs').innerHTML=state.bodies.map(body=>{
     const index=Number(body.index),entry=state.bodyReviews.get(index);
-    return `<button type="button" class="body-result-tab ${entry?.status||'idle'} ${bodyOutcomeClass(entry)}" data-body-view="${index}" aria-label="切换到实体 ${index+1} 结果" aria-pressed="${state.bodyIndex===index}" ${state.busy?'disabled':''}><strong>${escapeHtml(body.name||`实体 ${index+1}`)}</strong><span>${escapeHtml(bodyStatus(entry,signature))}</span></button>`;
+    return `<button type="button" class="body-result-tab ${entry?.status||'idle'} ${bodyOutcomeClass(entry)}" data-body-view="${index}" aria-label="切换到实体 ${index+1} 结果" aria-pressed="${state.bodyIndex===index}" ${state.busy?'disabled':''}><strong translate="no">${escapeHtml(bodyLabel(body.name,index))}</strong><span>${escapeHtml(bodyStatus(entry,signature))}</span></button>`;
   }).join('');
   const batch=state.batch;
   $('batchProgress').textContent=batch
@@ -553,7 +584,7 @@ function showBodyReview(index, duringBatch = false) {
   if (!state.bodyReviews.has(index)) return;
   saveNotes(); state.bodyIndex=index; loadNotes(); clearReview();
   const entry=state.bodyReviews.get(index);
-  $('modelName').textContent=`${currentSourceName()} · 实体 ${index+1}`;
+  $('modelName').textContent=currentSourceName()+(english?' · Body ':' · 实体 ')+(index+1);
   if (entry.status==='success' && entry.result) {
     state.result=entry.result; state.resultSourceKey=sourceKey(); state.analyzedAt=new Date(entry.reviewedAt || entry.result.reviewedAt);
     renderResult(entry.duration || 0); drawModel(entry.result);
@@ -577,7 +608,7 @@ function showStaleResult() {
 }
 
 function toast(message, error = false) {
-  $('toast').textContent = message;
+  $('toast').textContent = english?englishMessage(message,error):message;
   $('toast').className = `toast${error ? ' error' : ''}`;
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => $('toast').classList.add('hidden'), error ? 7000 : 3500);
@@ -628,7 +659,7 @@ function setupViewer() {
       const issue = faceFindings.get(String(faceId));
       canvas.style.cursor = issue ? 'pointer' : 'grab';
       const rect = canvas.getBoundingClientRect();
-      $('faceTooltip').textContent = `曲面 ${faceId}${issue ? ` · ${issue.title}` : ''}`;
+      $('faceTooltip').textContent = (english?'Face ':'曲面 ')+faceId+(issue?' · '+issueCopy(issue).title:'');
       $('faceTooltip').style.left = `${Math.min(e.clientX - rect.left + 12, rect.width - 160)}px`;
       $('faceTooltip').style.top = `${Math.max(8, e.clientY - rect.top - 29)}px`;
       $('faceTooltip').classList.remove('hidden');
@@ -819,6 +850,7 @@ function acceptFile(file) {
 
 function setBusy(busy) {
   state.busy = busy;
+  $('languageToggle').disabled=busy;
   syncSwLayout();
   $('viewerLoading').classList.toggle('hidden',!busy);
   $('analyzeButton').disabled = busy;
@@ -971,7 +1003,7 @@ function renderResult(duration) {
   }
   syncSwLayout();
   updateExportAvailability();
-  $('modelName').textContent=`${state.source==='solidworks'?currentSourceName():r.fileName||'零件模型.step'}${r.selectedBody?.count>1?` · 实体 ${r.selectedBody.index+1}`:''}`;
+  $('modelName').textContent=`${state.source==='solidworks'?currentSourceName():r.fileName||'零件模型.step'}${r.selectedBody?.count>1?(english?' · Body ':' · 实体 ')+(r.selectedBody.index+1):''}`;
   updateBodyScope(r.selectedBody);
   const counts={critical:0,warning:0,info:0};for(const issue of issues)counts[issue.severity]=(counts[issue.severity]||0)+1;
   for(const key of ['critical','warning','info']) {
@@ -995,6 +1027,7 @@ function matchesIssueFilter(issue,filter) {
   return filter==='all'||(filter==='priority'?(issue.severity==='critical'||issue.severity==='warning'):issue.severity===filter);
 }
 function issueCopy(issue) {
+  if(english)return EN.issueEnglish(issue,state.result);
   if(issue.rule==='sheet-hole-near-bend')return {title:'孔离折弯区太近',detail:`孔边净距 ${number(issue.measured,2)} mm，参考建议至少 ${number(issue.threshold,2)} mm。`,action:'请厂家确认孔变形风险及加工顺序，必要时讨论移动孔位。'};
   const copies={
     'sheet-bend-radius':['折弯内R偏小','内半径小于板厚参考，需复核开裂风险。','确认材料状态、轧向与模具；必要时讨论增大内R。'],
@@ -1035,6 +1068,7 @@ function renderIssues(){
   $('issueList').innerHTML=issues.map((issue,index)=>{
     const active=String(issue.id)===String(state.selectedIssue), severity=['critical','warning','info'].includes(issue.severity)?issue.severity:'info';
     const copy=issueCopy(issue);
+    if(english)issue=EN.englishIssue(issue,state.result);
     return `<article class="issue-card${active?' active':''}" data-issue="${escapeHtml(issue.id)}"><button class="issue-toggle" data-select-issue="${escapeHtml(issue.id)}" aria-expanded="${active}"><span class="issue-index">${String(index+1).padStart(2,'0')}</span><span class="issue-title-group"><strong>${escapeHtml(copy.title)}</strong><span class="issue-tags"><span class="severity-tag ${severity}">${severityLabels[severity]}</span></span></span>${icon('chevron','issue-arrow')}</button><div class="issue-details"><p class="issue-brief">${escapeHtml(copy.detail)}</p><div class="issue-action"><strong>下一步</strong><p>${escapeHtml(copy.action)}</p></div>${issue.faceIds?.length?`<button class="face-link" data-locate-issue="${escapeHtml(issue.id)}">${icon('target')}${severity==='info'?'查看位置':'定位红色问题'}</button>`:''}<details class="issue-evidence"><summary>检测详情</summary><p>${escapeHtml(issue.detail)}</p>${issue.measured!=null||issue.threshold!=null?`<div class="measurement-row"><div class="measurement-box"><span>实测 / 识别结果</span><strong>${escapeHtml(valueText(issue.measured))}</strong></div><div class="measurement-box"><span>参考值 / 条件</span><strong>${escapeHtml(valueText(issue.threshold))}</strong></div></div>`:''}<p>${escapeHtml(issue.suggestion||'请结合实际工艺复核。')}</p><small>${escapeHtml(issue.title)} · ${escapeHtml(issue.rule)}</small></details></div></article>`;
   }).join('');
   $('issueList').querySelectorAll('[data-select-issue]').forEach(x=>x.addEventListener('click',()=>{if(String(state.selectedIssue)===x.dataset.selectIssue)clearSelection();else selectIssue(x.dataset.selectIssue);}));
@@ -1134,6 +1168,7 @@ function focusIssue(id){
 
 function renderCoverage(){
   const r=state.result;
+  if(english)return englishCoverage(r);
   const statusLabels={checked:'已检查',partial:'部分覆盖',not_checked:'未覆盖',unsupported:'未覆盖',manual:'人工确认',passed:'已检查',warning:'部分覆盖'};
   $('coverageList').innerHTML=(r.coverage||[]).map(item=>{
     const status=String(item.status||'not_checked'), checked=['checked','passed'].includes(status), partial=['partial','warning','manual'].includes(status);
@@ -1145,12 +1180,13 @@ function renderCoverage(){
 
 function confirmations(){return Object.fromEntries(confirmationFields.map(field=>[field.key,$(field.id).value]));}
 function reportData(){const values=confirmations();return {...state.result, reviewStatus:deriveReviewStatus(state.result),priceEstimate:pricing?.estimateFor(state.result,sourceKey(),state.dirty), manufacturerConfirmations:values, manufacturerConfirmationStatus:confirmationStatuses(values), reviewScope:`${state.result?.settings?.process==='sheet_metal'?'钣金几何预检':modeLabel(resultMode(state.result))}；几何预审，非投产放行`, settingsChangedSinceReview:state.dirty};}
-function safeFileName(){const base=(state.result?.fileName||'part').replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_');const body=state.result?.selectedBody;return body?.count>1?`${base}_实体${Number(body.index)+1}-of-${body.count}`:base;}
+function safeFileName(){const base=(state.result?.fileName||'part').replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_');const body=state.result?.selectedBody;return body?.count>1?`${base}_${english?'body':'实体'}${Number(body.index)+1}-of-${body.count}`:base;}
 function exportJson(){
   if(!state.result)return;
   if(state.resultSourceKey!==sourceKey())return toast('零件已切换，请先运行当前零件的几何审查。',true);
-  const blob=new Blob([JSON.stringify(reportData(),null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=`${safeFileName()}_几何审查.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('已导出几何结果、检查条件及厂家确认事项。');
+  const exported=reportData();
+  const blob=new Blob([JSON.stringify(english?EN.englishReport(exported):exported,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=safeFileName()+(english?'_dfm-review.json':'_几何审查.json');a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('已导出几何结果、检查条件及厂家确认事项。');
 }
 function exportBodyBatch(){
   if(state.busy || ![...state.bodyReviews.values()].some(entry=>['success','error'].includes(entry.status)))return;
@@ -1167,8 +1203,9 @@ function exportBodyBatch(){
     return {index:entry.index,name:entry.name||`实体 ${entry.index+1}`,status:entry.status,dimensions:entry.dimensions,volume:entry.volume,error:entry.error,reviewedAt:entry.reviewedAt,duration:entry.duration,reviewStatus,priceEstimate,manufacturerConfirmations,manufacturerConfirmationStatus,settingsChangedSinceReview:stale,report:entry.result?{...entry.result,reviewStatus,priceEstimate,manufacturerConfirmations,manufacturerConfirmationStatus,reviewScope:`${modeLabel(resultMode(entry.result))}；仅此实体的几何预检`}:null};
   });
   const report={fileName:currentSourceName(),exportedAt:new Date().toISOString(),bodyCount:state.bodyCount,summary:summarizeBodyReviews(state.bodyReviews),reviewScope:'各实体分别作为独立零件检测；未检测或失败实体无可用结论，未检查实体之间的配合、干涉或装配关系。',currentRequestedSettings:JSON.parse(currentSignature),bodies};
+  if(english){report.reportLanguage='en';for(const b of bodies)if(b.report)b.report=EN.englishReport(b.report)}
   const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=`${(currentSourceName()||'part').replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')}_分体审查汇总.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  a.href=url;a.download=`${(currentSourceName()||'part').replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')}_${english?'body-summary':'分体审查汇总'}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
   toast('已导出分体汇总，包含各实体的检测状态、报告和厂家确认记录。');
 }
 function printReport(){
@@ -1204,6 +1241,10 @@ function printReport(){
   const snapshot=state.source==='solidworks'?r.solidWorksSnapshot:null;
   const nativeMetadata=snapshot?`原生零件：${escapeHtml(snapshot.title||r.fileName)}<br>SolidWorks 配置：${escapeHtml(snapshot.configuration||'未提供')}<br>模型版本（本次会话）：${escapeHtml(snapshot.generation??'未提供')}<br>`:'';
   let image='';try{state.renderer?.render(scene,camera);if(state.renderer&&state.faceMeshes.length)image=`<img src="${$('modelCanvas').toDataURL('image/png')}" alt="本次几何视图">`;}catch{/* Text report remains available. */}
+  if(english){
+    $('printReport').innerHTML=EN.printEnglish(r,confirmationFields.map(f=>c[f.key]),state.analyzedAt,estimate,image,escapeHtml);
+    window.print();return;
+  }
   const issues=r.issues.length?orderedReviewIssues(r.issues).map((x,i)=>`<div class="print-issue"><h3>${i+1}. [${escapeHtml(severityLabels[x.severity]||'待复核提示')}] ${escapeHtml(x.title)}</h3><p>${escapeHtml(x.detail)}<br>实测：${escapeHtml(valueText(x.measured))}；${general?'参考值 / 条件':'阈值 / 条件'}：${escapeHtml(valueText(x.threshold))}<br>建议：${escapeHtml(x.suggestion)}<br>关联面：${escapeHtml((x.faceIds||[]).join(', ')||'整体问题')}</p></div>`).join(''):`<p>${escapeHtml(checkStatus.summary)}</p>`;
   $('printReport').innerHTML=`
     <h1>制前 · ${s.process==='sheet_metal'?'钣金':'CNC'}设计审查报告</h1>
@@ -1276,7 +1317,7 @@ function wireEvents(){
   $('exampleSelect').addEventListener('change',()=>{
     if(swBridge?.enabled)return;
     const example=state.examples.find(x=>x.id===$('exampleSelect').value);if(!example)return;
-    switchSource(example.id);$('fileInput').value='';$('uploadTitle').textContent='拖入零件模型';$('uploadSubtitle').textContent='或点击选择 STEP 文件';$('sampleDescription').textContent=example.description;markDirty();if(!state.result)$('modelName').textContent=example.name;
+    switchSource(example.id);$('fileInput').value='';$('uploadTitle').textContent=english?'Drop a part here':'拖入零件模型';$('uploadSubtitle').textContent='或点击选择 STEP 文件';refreshExample();markDirty();
   });
   $('analyzeButton').addEventListener('click',analyze);
   $('selectAllBodies').addEventListener('click',()=>{if(!state.busy){state.checkedBodies=new Set(state.bodies.map(body=>Number(body.index)));renderBodyReviews();}});
@@ -1347,8 +1388,8 @@ function renderSimulation(report){
   $('simBar').hidden=!v;
   if(!v)return;
   $('simBar').setAttribute('data-state',v.status);
-  $('simTitle').textContent=v.title;
-  $('simTitle').title=v.reason;
+  $('simTitle').textContent=english?EN.verdictTitle(v):v.title;
+  $('simTitle').title=english?EN.verdictReason(report):v.reason;
 }
 function toggleSimulation(){
   if(!$('simPanel').hidden)return closeSimulation();
@@ -1357,9 +1398,10 @@ function toggleSimulation(){
   $('simPanel').hidden=false;$('simOpen').textContent='收起仿真';
   $('simOpen').setAttribute('aria-expanded','true');
   $('simScope').textContent=[sim.basis,sim.scope,sim.type==='cnc'?'网格参考偏差 '+number(sim.tolerance,3)+' mm。':'',sim.reason].filter(Boolean).join(' ');
-  $('simReason').textContent=state.result.feasibility.reason;
-  $('simTools').hidden=true;$('simBend').hidden=true;
-  $('simFact').textContent=sim.reason||'';$('simDetail').textContent='';
+  $('simReason').textContent=english?EN.verdictReason(state.result):state.result.feasibility.reason;
+  $('simTools').hidden=true;$('simBend').hidden=true;$('simCompare').hidden=true;
+  if(english)$('simScope').textContent=EN.basis(sim)+' · '+EN.scope(sim);
+  $('simFact').textContent=english?EN.reasonText(sim.reason):sim.reason||'';$('simDetail').textContent='';
   if(sim.type==='sheet'){
     const b=sim.checks[0];
     if(!b)return;
@@ -1367,6 +1409,7 @@ function toggleSimulation(){
     $('bendRange').max=b.frames.length-1;
     $('bendRange').value=b.frames.length-1;
     drawBend();
+    if(english)return;
     $('simDetail').textContent='直边 '+b.flanges[0]+' + 折弯段 '+b.bendAllowance+' + 直边 '+b.flanges[1]+' mm。最小支撑余量 '+b.supportMargin+' mm。'+sim.basis;
     return;
   }
@@ -1377,6 +1420,7 @@ function toggleSimulation(){
   sim.checks.forEach((c,i)=>c.poses.forEach((p,j)=>{
     const opt=document.createElement('option');opt.value=i+'-'+j;
     opt.textContent=(i+1)+' · '+c.label+' '+c.faceId+' · '+(p.trial?'备选 ':p.alternative?'换向 ':'')+p.direction+' · Ø'+number(p.tool.diameter,3)+' '+(p.tool.extended?'加长':'')+labels[p.status];
+    if(english)opt.textContent=poseLabel(c,p,i);
     input.append(opt);
     if(i===id&&j===0)opt.selected=true;
   }));
@@ -1413,6 +1457,7 @@ function showPose(){
     summary?'受阻 '+summary.blocked+' / '+summary.samples+' 点，涉及 '+summary.affectedFaces+' 个目标面。':'',
     hit?'涉及部位 '+p.hits.map(h=>h.part+'（面 '+h.faceId+'）').join('、'):'',
     state.result.simulation.reason].filter(Boolean).join(' ');
+  if(english)englishPose(c,p,j);
   $('simPlay').disabled=$('simRange').disabled=$('simHit').disabled=!state.renderer;
   if(!state.renderer)return;
   toolGroup=new THREE.Group();
@@ -1488,6 +1533,7 @@ function drawBend(){
   $('bendLine').setAttribute('stroke',f.margin<0?'#cd4133':'#22765e');
   $('dieLine').setAttribute('d','M 5 '+(100-s*shoulder)+' L '+point(-half,shoulder)+' M '+point(half,shoulder)+' L 295 '+(100-s*shoulder));
   $('bendAngle').textContent=f.angle+'°';
+  if(english)return englishBend(b,f);
   $('simFact').textContent='展开约 '+b.flatLength+' mm · '+(f.margin<0?'短边悬空 ':f.x>=half?'需复核支点 ':'支撑余量 ')+f.margin+' mm';
   if(b.openingRange&&b.openingRange.above<b.openingRange.below){
     $('simReason').textContent=(b.firstLossAngle!=null?'约 '+b.firstLossAngle+'° 起支撑不足。':'')+
@@ -1506,9 +1552,124 @@ function playBend(){
   playFrame=requestAnimationFrame(advance);
 }
 
+function refreshExample(){
+  const demo=state.examples.find(x=>x.id===state.source);
+  if(!demo)return;
+  const descriptions={
+    reference:'60 × 40 × 12 mm plate with an 8 mm through hole.',
+    warnings:'Deep hole, 0.7 mm wall and R0.6 inside corners.',
+    'external-cylinder':'20 mm diameter solid cylinder, 30 mm long.',
+    'rectangular-pocket':'4 × 16 mm opening, 26 mm deep. Check holder access.',
+    'overhang-observation':'Compare visible and hidden areas below a narrow opening.',
+    'sheet-bend':'Switch to sheet metal to check a hole near a 90° bend.'
+  };
+  $('sampleDescription').textContent=english?descriptions[demo.id]||'Run a review to inspect this sample.':demo.description;
+  if(!state.result)$('modelName').textContent=english?englishText(demo.name):demo.name;
+}
+function poseLabel(c,p,i){
+  const status={clear:'Clear',blocked:'Blocked',marginal:'Verify'};
+  return (i+1)+' · '+EN.featureName(c.label)+' '+c.faceId+' · '+(p.trial?'Trial ':p.alternative?'Alt ':'')+
+    (p.direction==='斜向'?'Tilt':p.direction)+' Ø'+number(p.tool.diameter,3)+' · '+status[p.status];
+}
+function englishPose(c,p,j){
+  const hit=p.firstHit||p.hit,t=p.tool,sim=state.result.simulation;
+  const comparison=c.poses.find(q=>q.status==='clear');
+  if(!$('simCompare').hidden)$('simCompare').textContent=j===0?'Compare · '+EN.trialText(comparison,p):'Back to original setup';
+  $('simFact').textContent=hit?(p.status==='blocked'?EN.toolPart(hit.part)+' interference':'Check clearance')+' · Face '+c.faceId+(hit.faceId===c.faceId?'':' → '+hit.faceId):
+    c.status==='undersize'?'Bore below minimum diameter':p.trial?'Trial clear at this point':p.alternative?'Clear from another direction':'Clear at this point';
+  const kind={ball:'Ball mill',flat:'End mill',bore:'Bore envelope'};
+  $('simDetail').textContent=EN.approach(p)+' · '+kind[t.kind]+' Ø'+number(t.diameter,3)+' · Flute '+number(t.flute,2)+' · Shank Ø'+number(t.shank,2)+' · Holder Ø'+number(t.holder,2)+' · Stickout '+number(t.stickout,2)+' mm.';
+  $('simReason').textContent=p.firstHit?'First interference about '+number(hit.distanceToTarget,2)+' mm short of target.':
+    p.trial?'Only this point cleared. Verify rigidity and clamping.':EN.verdictReason(state.result);
+  $('simScope').textContent=[EN.basis(sim),EN.scope(sim),'Mesh tolerance '+number(sim.tolerance,3)+' mm.',
+    'Original trials '+c.attempts+' · Blocked '+c.blocked+'.',p.firstHit?'First overlap above mesh tolerance.':hit?'An overlap is shown. First contact was not refined.':'',
+    sim.summary?'Blocked samples '+sim.summary.blocked+' / '+sim.summary.samples+' across '+sim.summary.affectedFaces+' face(s).':'',
+    EN.reasonText(sim.reason)].filter(Boolean).join(' ');
+}
+function englishBend(b,f){
+  const sim=state.result.simulation;
+  $('simFact').textContent='Flat length '+b.flatLength+' mm · '+(f.margin<0?'Unsupported ':f.x>=b.dieOpening/2?'Check support ':'Margin ')+f.margin+' mm';
+  $('simDetail').textContent='Straight + bend + straight = '+b.flanges[0]+' + '+b.bendAllowance+' + '+b.flanges[1]+' mm. Minimum margin '+b.supportMargin+' mm. '+EN.basis(sim);
+  $('simReason').textContent=(b.firstLossAngle!=null?'First loss near '+b.firstLossAngle+'°. ':'')+
+    (b.openingRange&&b.openingRange.above<b.openingRange.below?'Support only · '+b.openingRange.above+' < V < '+b.openingRange.below+' mm. Verify the die.':EN.verdictReason(state.result));
+}
+function englishContext(r){
+  const panel=$('reviewContextPanel'),s=r.settings||{};
+  const items=[EN.basis(r.simulation),EN.scope(r.simulation)];
+  if(s.process!=='sheet_metal')items.push('Wall limit '+number(s.minWall,3)+' mm · Hole L/D '+number(s.maxHoleRatio,2)+' · '+(s.direction||'Sample approaches'));
+  panel.innerHTML=items.map(t=>'<p>'+escapeHtml(t)+'</p>').join('');
+  panel.classList.remove('hidden');
+}
+function englishCoverage(r){
+  $('coverageList').innerHTML=EN.coverageEnglish(r).map(x=>{
+    const checked=x.status==='checked';
+    return '<div class="coverage-item '+(checked?'':'manual')+'">'+icon(checked?'check':'info')+'<div><strong>'+escapeHtml(x.name)+'</strong><p>'+escapeHtml(x.detail)+'</p></div><span class="coverage-status">'+escapeHtml(EN.coverageState[x.status]||'Check')+'</span></div>';
+  }).join('');
+  $('assumptions').textContent='Geometry screening only. Confirm drawing requirements, material, tooling and capabilities with the shop.';
+}
+function errorEnglish(error){
+  const code=error?.code;
+  const messages={MODEL_CHANGED:'The active part changed. Run the check again.',NO_ACTIVE_PART:'Open a part document first.',
+    NOT_READY:'Wait for the add-in to connect and activate a part.',STEP_SIZE_LIMIT:'The STEP file exceeds 30 MB.',
+    BODY_INDEX_OUT_OF_RANGE:'Select a valid body and run the check again.',INVALID_SETTINGS:'Review the process settings.',
+    TIMEOUT:'The check timed out. Try simplifying the part.',INVALID_GEOMETRY:'Check for a valid closed solid.'};
+  if(messages[code])return messages[code];
+  const msg=String(error?.message||'');
+  if(/多|独立实体/.test(msg)&&code==='MULTIPLE_SOLIDS')return 'Select the bodies to check.';
+  if(/30 MB|30MB/.test(msg))return messages.STEP_SIZE_LIMIT;
+  if(/超时|超过 120/.test(msg))return messages.TIMEOUT;
+  if(/实体|壳体|STEP/.test(msg))return 'Check the STEP file for a closed solid. Re-export and retry.';
+  return 'Review failed. Check the active part, settings and local service.'+(code?' ('+code+')':'');
+}
+function englishMessage(message,error){
+  const t=englishText(message);
+  if(!/[一-龥]/.test(t))return t;
+  return error?errorEnglish({message}):'Review updated. Check the selected body.';
+}
+function changeLanguage(en){
+  english=en;
+  const open=!$('simPanel').hidden,chosen=$('simTarget').value,progress=$('simRange').value;
+  const bend=$('bendRange').value,expanded=$('simPanel').querySelector('details').open;
+  const cameraState=state.renderer&&open?{position:camera.position.clone(),up:camera.up.clone(),target:controls.target.clone(),zoom:camera.zoom,span:camera.userData.span}:null;
+  const issueExpanded=[...document.querySelectorAll('.issue-evidence[open]')].map(el=>el.closest('[data-issue]').dataset.issue);
+  $('faceTooltip').classList.add('hidden');$('toast').classList.add('hidden');
+  if(open)closeSimulation();
+  updateSwHostUi();updateModeUi();renderBodyReviews();renderConfirmationStatus();
+  if(!state.file)$('uploadTitle').textContent=english?'Drop a part here':'拖入零件模型';
+  if(state.examples.length&&state.source!=='upload')refreshExample();
+  if(lastReviewError&&!$('analysisError').classList.contains('hidden'))$('analysisErrorDetail').textContent=english?errorEnglish(lastReviewError):lastReviewError.message;
+
+  if(!state.result&&!state.source)$('modelName').textContent=english?'Waiting for a model':'等待载入模型';
+  if(state.result&&!state.dirty){
+    renderResult(state.resultDuration||0);
+    renderSwFinding();
+    for(const d of document.querySelectorAll('.issue-evidence'))d.open=issueExpanded.includes(d.closest('[data-issue]').dataset.issue);
+    if(open){
+      toggleSimulation();
+      if(state.result.simulation?.type==='cnc'&&chosen){
+        $('simTarget').value=chosen;showPose();$('simRange').value=progress;moveTool();
+      }else if(state.result.simulation?.checks?.length){
+        $('bendRange').value=bend;drawBend();
+      }
+      $('simPanel').querySelector('details').open=expanded;
+      if(cameraState){
+        camera.position.copy(cameraState.position);camera.up.copy(cameraState.up);controls.target.copy(cameraState.target);
+        camera.zoom=cameraState.zoom;camera.userData.span=cameraState.span;controls.update();resizeViewer();
+      }
+    }
+  }else{
+    renderDirectionReview();renderManufacturingReview();
+    if(state.dirty)showStaleResult();
+    pricing?.render();
+  }
+  syncSwLayout();resizeViewer();
+}
+
 async function init(){
+  english=languageControl($('languageToggle'),changeLanguage);
+  if(english)$('uploadTitle').textContent='Drop a part here';
   setupViewer();
-  pricing=createPricePanel({getReport:()=>state.resultSourceKey===sourceKey()?state.result:null,getKey:()=>sourceKey(),isStale:()=>state.dirty,isBusy:()=>state.busy});
+  pricing=createPricePanel({isEnglish:()=>english,getReport:()=>state.resultSourceKey===sourceKey()?state.result:null,getKey:()=>sourceKey(),isStale:()=>state.dirty,isBusy:()=>state.busy});
   wireEvents();updateModeUi();renderDirectionReview();renderConfirmationStatus();
   if(initializeSwHost())return;
   const [health,examples]=await Promise.allSettled([requestJson('/api/health'),requestJson('/api/examples')]);

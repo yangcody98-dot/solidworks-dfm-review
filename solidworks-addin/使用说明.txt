@@ -1,11 +1,14 @@
-﻿制前 · SOLIDWORKS 零件审图 0.11.0
+﻿制前 · SOLIDWORKS 零件审图 0.12.0
 适用于 64 位 Windows 和 SOLIDWORKS。开发目标为 SOLIDWORKS 2025 SP2，其他版本的兼容性尚未验证。
 
 安装与升级
 1. 保存工作并正常退出所有 SOLIDWORKS 窗口。如果收到 ZIP，请先解压。
-2. 双击 Zhiqian-SolidWorks-Review-0.11.0-Setup.exe，确认管理员权限，选择“安装 / 修复”。
+2. 双击 Zhiqian-SolidWorks-Review-0.12.0-Setup.exe，确认管理员权限，选择“安装或修复”。
 3. 打开 SOLIDWORKS，在“工具 → 加载项”勾选“制前 · 零件设计审查”。如果由其他管理员代装，请在自己的账户里勾选。
-4. 右侧绿色勾号页签显示“零件审图 0.11”即进入新面板。
+4. 右侧绿色勾号页签显示“零件审图 0.12”即进入新面板。
+
+语言切换
+点击右上角 English 或中文即可切换界面。语言偏好保存在本机，检查数据与备注保持不变。
 
 第一次检查
 打开一个零件，选择 CNC 或钣金和材料，点“检查当前零件”。不清楚厂家刀具条件时，直接用通用预检。
@@ -35,5 +38,5 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48
 若本机 8770 端口被旧服务占用，保存并退出所有 SW 实例后再启动。如仍提示占用，请联系软件管理员。
 安装器未签名。若组织策略限制运行，请联系软件管理员。
-保留安装器。修复或卸载时退出 SW，重新运行同一版本安装器。升级保留旧版文件，回退时先卸载 0.11.0，再用原版安装包选择“安装 / 修复”。
+保留安装器。修复或卸载时退出 SW，重新运行同一版本安装器。升级保留旧版文件，回退时先卸载 0.12.0，再用原版安装包选择“安装或修复”。
 日志保存在 %LocalAppData%\ZhiqianReview\Logs。

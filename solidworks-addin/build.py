@@ -12,7 +12,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 CSC = Path(r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe")
 REDIST = Path(r"C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS\api\redist")
 PIAS = ["SolidWorks.Interop.sldworks.dll", "SolidWorks.Interop.swconst.dll", "SolidWorks.Interop.swpublished.dll"]
@@ -81,7 +81,7 @@ def build(output, base=None):
     manifest = {"product":"制前 SOLIDWORKS 设计审查", "version":VERSION, "offline":True,
                 "pluginProtocol":1,"host":"SOLIDWORKS 2025 SP2 x64", "port":8770,
                 "taskPane":"compact-review","installerRevision":3,
-                "firstInterference":True,"toolAlternatives":True,"toolSweep":True,"singleBendSupport":True,"cnc":True,"sheetMetal":True,"userDataIncluded":False,"builtDate":"2026-12-14",
+                "languages":["zh-CN","en"],"firstInterference":True,"toolAlternatives":True,"toolSweep":True,"singleBendSupport":True,"cnc":True,"sheetMetal":True,"userDataIncluded":False,"builtDate":"2026-12-14",
                 "nativeFaceHighlight":False,"webView2":"Evergreen runtime required"}
     (stage/"payload-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     files = sorted(p for p in stage.rglob("*") if p.is_file())

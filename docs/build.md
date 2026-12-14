@@ -1,6 +1,8 @@
-# 构建 SOLIDWORKS 2025 插件
+# Build the SOLIDWORKS 2025 add-in
 
-在 Windows x64 使用 Python 3.12、Node.js 24.16.0、.NET Framework 4.8 编译器、SOLIDWORKS 2025 API 的 .NET 互操作程序集。先按 README 安装网页和后端依赖并生成演示件。默认读取 SOLIDWORKS 安装目录下的 api/redist，路径在 solidworks-addin/build.py 中。
+English · [简体中文](build.zh-CN.md)
+
+Use Windows x64, Python 3.12, Node.js 24.16.0, the .NET Framework 4.8 compiler and the SOLIDWORKS 2025 API interop assemblies. Install dependencies and generate the sample models using the [README](../README.md) first.
 
 ```powershell
 python -m pip install packaging
@@ -8,8 +10,10 @@ python solidworks-addin/prepare_build.py
 python solidworks-addin/build.py --output releases/local-build
 ```
 
-准备脚本使用固定 SHA-256 验证 WebView2 SDK、OCCT 和 opencascade.js 源码归档。首次执行需要联网。构建脚本将临时运行环境、加载项和安装器写入新的输出目录，运行只读校验器。重复构建请指定新目录。
+The preparation script downloads missing WebView2 SDK files and geometry library source archives, then checks their SHA-256 digests. The build reads the SOLIDWORKS interop assemblies from the installation's `api/redist` folder. If SOLIDWORKS is installed elsewhere, adjust `REDIST` in [build.py](../solidworks-addin/build.py).
 
-构建使用当前 Windows Python 标准库和安装的依赖。对外分发前请在干净环境中构建，检查文件清单、系统运行库与第三方声明。solidworks-addin/package_distribution.py 固定了本次发行的目录和摘要，仅用于封装已核实的发行文件。自行编译的 DLL 和安装器通常具有不同的 SHA-256。
+The builder creates a runtime, add-in DLL, installer and read-only verification helper. Choose a new output folder for each build. Use a clean Windows Python environment and check the file inventory, runtime requirements and third-party notices before distribution.
 
-自动化测试覆盖几何引擎、界面逻辑、HTTP 和安装器校验。测试不会启动 SW 或执行安装。验证实际加载时，请在独立测试机上安装，重新启动 SW 并检查右侧版本号、CNC 和钣金样件及退出后的服务状态。
+The distribution script pins the official build directory and hashes. An independent build will usually have different binary hashes. Validate the new binaries before packaging them.
+
+Automated tests cover geometry, presentation, HTTP and installer checks. To validate native integration, install the build on a test machine, restart SOLIDWORKS, confirm the task pane version and switch languages. Run CNC and sheet metal samples and check that the local service shuts down with its owner.

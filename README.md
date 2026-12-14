@@ -1,50 +1,51 @@
-# 制前 · SOLIDWORKS 零件审图
+# SOLIDWORKS DFM Review for CNC Machining and Sheet Metal
 
-在 SOLIDWORKS 2025 右侧面板检查当前零件，或用本机网页读取 STEP / STP。适合在外协询价前找出刀具伸不进去、孔太深、壁太薄、折弯短边支撑不足等问题。
+English · [简体中文](README.zh-CN.md)
 
-**[下载 Windows x64 安装包](https://github.com/yangcody98-dot/solidworks-dfm-review/releases/download/v0.11.0/Zhiqian-SolidWorks-Review-0.11.0-win-x64.zip)** · [版本说明与校验值](https://github.com/yangcody98-dot/solidworks-dfm-review/releases/tag/v0.11.0) · [安装与使用](solidworks-addin/使用说明.txt)
+Check a part for manufacturing risks before sending it to a machine shop. Open the active part in the SOLIDWORKS 2025 task pane, or review a STEP file in a local browser. Select a finding to highlight the affected faces and compare a possible fix.
 
-## 怎样判断能不能加工
+**[Download v0.12.0 for Windows x64](https://github.com/yangcody98-dot/solidworks-dfm-review/releases/download/v0.12.0/Zhiqian-SolidWorks-Review-0.12.0-win-x64.zip)** · [Release notes](https://github.com/yangcody98-dot/solidworks-dfm-review/releases/tag/v0.12.0) · [SHA-256 checksum](https://github.com/yangcody98-dot/solidworks-dfm-review/releases/download/v0.12.0/Zhiqian-SolidWorks-Review-0.12.0-win-x64.zip.sha256)
 
-先选择 CNC 或钣金和材料，点“检查当前零件”。不清楚厂家参数时直接用通用预检。点红色问题可定位到插件的三维视图，原模型外观保持不变。
+## Can the tool reach the pocket floor?
 
-| 看到的结论 | 如何处理 |
+This sample pocket is **26 mm deep and 4 mm wide**. A 3 mm end mill fits through the opening. With 10 mm of stickout, the holder hits the part about 16 mm short of the target. At 27 mm of stickout, the same point clears. The original warning stays visible while you compare the two setups.
+
+| Original setup · 10 mm stickout | Alternative · 27 mm stickout |
 | --- | --- |
-| 当前方案有干涉、当前刀径不适用 | 先看进刀路径和受阻面。涉及所选刀具或方向时，按修改建议换条件复检。 |
-| 示例刀具受阻、加工有风险 | 让厂家确认刀具、装夹、材料和工艺。如果几何允许，再调整设计。 |
-| 可加工性待确认 | 有区域未覆盖、网格间隙存疑或缺少必要条件，需要人工复核。 |
-| 初判可行 | 已检查的局部条件未发现阻碍。仍需核实完整刀路、图纸要求和设备能力。 |
+| ![The holder meets the pocket rim before the tool reaches the floor](docs/tool-first-en.png) | ![The longer tool reaches the same sample point](docs/tool-alt-en.png) |
 
-### 同一个深腔，为什么换伸出后能进刀
+These task pane screenshots use a synthetic STEP model in a browser test. Confirm tool rigidity, workholding and the complete cutting path before adopting a longer stickout.
 
-合成样件为深 26 mm、宽 4 mm 的矩形盲腔。用 Ø3 mm 平刀从 +Z 方向靠近，刀具伸出 10 mm 时，刀柄在距离目标约 16 mm 处受阻。切换到 27 mm 的备选伸出，当前采样点能到达。两图使用同一目标位置，整件仍保留原条件的警告。伸出变长后还需核实刚性和夹持。
+## Install and switch languages
 
-| 原条件，首次检出干涉 | 备选条件，同点复算 |
-| --- | --- |
-| ![刀柄在进入深腔前受阻](docs/tool-first.png) | ![伸出增加后采样点局部畅通](docs/tool-alt.png) |
+1. Save your work and exit every SOLIDWORKS session. Download and extract the Windows ZIP.
+2. Run `Zhiqian-SolidWorks-Review-0.12.0-Setup.exe` and choose **Install or repair**. The installer is unsigned and requires administrator access for machine-wide add-in registration.
+3. Open **Tools → Add-Ins** in SOLIDWORKS and enable **制前 · 零件设计审查**. Open a part and select the green checkmark on the right.
+4. Select **English** in the upper-right corner. Select **中文** to return to Simplified Chinese. The task pane remembers your choice locally. Switching languages preserves your review, selections, estimates and notes.
 
-截图来自浏览器中的插件面板测试，使用合成 STEP 的真实计算结果。
+The add-in targets SOLIDWORKS 2025 SP2 on Windows x64. It requires .NET Framework 4.8 and Microsoft Edge WebView2 Evergreen. The ZIP includes the analysis runtime and [installation instructions](solidworks-addin/INSTALL-EN.txt). Some native setup and system messages remain in Chinese.
 
-### 检查范围
+## What the checks cover
 
-- **CNC** 按面采样，检查孔、平面薄壁、内圆弧、内凹曲面与矩形盲腔。沿固定刀轴计算刀头、刀杆和圆柱刀柄扫过的区域。矩形腔检查中心和四个靠边位置。回放支持拖动、暂停和对比。
-- **钣金** 识别恒厚板、圆柱折弯和孔边净距。矩形双直边的单折弯件支持展开长度、截面回放、支撑余量和 V 槽范围估算。多道折弯、回弹、吨位和上下模碰撞仍需专业验证。
-- **分体与导出** 多实体逐个检查，支持 CNC 数量和费率估算、JSON、打印和厂家确认清单。估价只供预算使用。
-- **数据** 几何计算在本机执行。日志和导出的报告可能包含文件名、尺寸或完整网格。提交问题时请用虚构样件，避免公开商业图纸。
+| Mode | What you can review | What to confirm with the shop |
+| --- | --- | --- |
+| CNC | Hole depth ratios, thin planar walls, internal radii, concave surfaces, rectangular pockets and straight tool approaches | Complete toolpaths, fixtures, stock, machine travel, chip removal and rigidity |
+| Sheet metal | Thickness, bend radii, hole clearance and support through a single bend with two rectangular flanges | Bend sequence, actual die geometry, springback, tonnage and production allowances |
+| Multiple bodies | Independent results, highlighted faces and notes for each selected body | Assembly fit and interference between bodies |
+| Cost and reports | CNC budget estimates in CNY, adjustable quantities and rates, print and JSON export | Final quote, drawing requirements and inspection plan |
 
-具体算法和采样限制见 [仿真说明](docs/simulation.md)。
+## How to read a result
 
-## 在 Windows 上安装
+- **Tool interference** or **Tool diameter conflict** means the specified setup has a conflict. Inspect the affected faces, change the setup and run the check again.
+- **Sample tools blocked** means the trial tools failed at one or more points. A different tool, approach or process may still work.
+- **Needs review** means coverage or input data was insufficient. Check the [simulation limits](docs/simulation.md).
+- **Looks feasible** means the sampled checks found no blocking condition. Confirm the full manufacturing process before release.
 
-1. 保存工作，正常退出所有 SOLIDWORKS 窗口。下载上方 ZIP 并解压。
-2. 运行安装器，选择“安装 / 修复”。此版本未签名，机器级加载项注册需要管理员权限。
-3. 打开 SOLIDWORKS，在“工具 → 加载项”中勾选“制前 · 零件设计审查”。打开零件，进入右侧绿色勾号页签。
+Geometry processing runs locally. Logs and exported reports may contain file names, dimensions, notes or full meshes. Use synthetic parts when filing public issues.
 
-目标环境为 SOLIDWORKS 2025 SP2 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 Evergreen。安装包内含计算运行环境。安装器不会自动安装系统运行库。升级前请退出旧版，避免同一 SW 进程继续使用旧 DLL。
+## Run the local web app from source
 
-## 从源码运行本机网页
-
-在仓库根目录执行以下命令，需 Python 3.12 和 Node.js 24。安装一次依赖并生成演示文件后，可离线使用。
+Use Python 3.12 and Node.js 24. Run these commands from the repository root.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -55,9 +56,11 @@ npm --prefix backend run samples
 python launcher.py
 ```
 
-源码网页默认使用 [127.0.0.1 端口 8766](http://127.0.0.1:8766/)，SW 加载项使用端口 8770。直接双击 HTML 无法连接几何服务。
+The source web app runs at [127.0.0.1 on port 8766](http://127.0.0.1:8766/). The SOLIDWORKS add-in uses port 8770. Start the launcher so the browser can reach the geometry service.
 
-## 测试和构建
+## Test and build
+
+After installing dependencies and generating the samples, run the following checks.
 
 ```powershell
 python -m pip install httpx
@@ -66,6 +69,4 @@ python -X utf8 -m unittest discover -s tests
 python -X utf8 -m unittest discover -s solidworks-addin/tests
 ```
 
-先运行上面的依赖安装和样件生成命令。安装器测试需要 Windows 上的 .NET Framework 编译器。详见 [构建说明](docs/build.md) 及 [第三方依赖](THIRD-PARTY-NOTICES.md)。
-
-本项目独立开发，与 Dassault Systèmes 无隶属关系。第三方组件的许可和声明各自保留。项目自身尚未指定开源许可证。
+See the [Windows build guide](docs/build.md) and [third-party notices](THIRD-PARTY-NOTICES.md). This independent project has no affiliation with Dassault Systèmes. Third-party licenses apply to their respective components. No open-source license has been selected for the project itself.

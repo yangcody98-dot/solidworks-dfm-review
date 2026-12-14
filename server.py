@@ -118,7 +118,7 @@ async def local_only(request: Request, call_next):
 @app.get("/api/health")
 async def health():
     # Batch review is a client-side sequence of independently isolated analyses.
-    return {"ok": True, "ready": bool(NODE and ENGINE.exists()), "engine": "OpenCascade WASM", "mode": "local", "version": "0.7.0", "hostIntegration": "solidworks" if os.environ.get("ZHIQIAN_SW_PLUGIN") == "1" else "standalone", "pluginProtocol": 1, "taskPaneVersion": "0.11.0", "supportsSheetMetalReview": True, "supportsBodySelection": True, "supportsGeneralReview": True, "supportsBatchBodyReview": True, "supportsDirectionObservation": True, "supportsPrismaticPocketReview": True, "supportsCurvedSurfaceReview": True, "supportsManufacturingChecklist": True}
+    return {"ok": True, "ready": bool(NODE and ENGINE.exists()), "engine": "OpenCascade WASM", "mode": "local", "version": "0.7.0", "hostIntegration": "solidworks" if os.environ.get("ZHIQIAN_SW_PLUGIN") == "1" else "standalone", "pluginProtocol": 1, "taskPaneVersion": "0.12.0", "supportsSheetMetalReview": True, "supportsBodySelection": True, "supportsGeneralReview": True, "supportsBatchBodyReview": True, "supportsDirectionObservation": True, "supportsPrismaticPocketReview": True, "supportsCurvedSurfaceReview": True, "supportsManufacturingChecklist": True}
 
 
 def example_items():

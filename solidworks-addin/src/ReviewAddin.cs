@@ -50,7 +50,7 @@ namespace ZhiqianReview
         public string GetStatusJson()
         {
             ReviewPane value = pane;
-            return value == null ? "{\"version\":\"0.11.0\",\"connected\":false}" : value.GetStatusJson();
+            return value == null ? "{\"version\":\"0.12.0\",\"connected\":false}" : value.GetStatusJson();
         }
 
         public bool ConnectToSW(object thisSw, int cookie)

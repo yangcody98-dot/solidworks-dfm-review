@@ -19,8 +19,8 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("制前 SOLIDWORKS 插件安装器")]
-[assembly: AssemblyVersion("0.11.0.0")]
-[assembly: AssemblyFileVersion("0.11.0.0")]
+[assembly: AssemblyVersion("0.12.0.0")]
+[assembly: AssemblyFileVersion("0.12.0.0")]
 
 namespace ZhiqianReview.Installer
 {
@@ -43,8 +43,8 @@ namespace ZhiqianReview.Installer
 
     internal static class Product
     {
-        internal const string Version = "0.11.0";
-        internal const string AssemblyVersion = "0.11.0.0";
+        internal const string Version = "0.12.0";
+        internal const string AssemblyVersion = "0.12.0.0";
         internal const string Guid = "{D5356374-629E-4C6B-BA23-C32E61F50267}";
         internal const string ClassName = "ZhiqianReview.ReviewAddin";
         internal const string ProgId = "Zhiqian.SolidWorks.ReviewAddin";
@@ -388,7 +388,7 @@ namespace ZhiqianReview.Installer
                     using (RegistryKey server = clsid.CreateSubKey("InprocServer32"))
                     {
                         // Only supersede registrations pointing to our known release directories.
-                        foreach (string release in new[] { "0.8.0", "0.9.0", "0.10.0" })
+                        foreach (string release in new[] { "0.8.0", "0.9.0", "0.10.0", "0.11.0" })
                         {
                             string prior = release + ".0";
                             bool removePrior = false;
@@ -512,7 +512,7 @@ namespace ZhiqianReview.Installer
                 }
                 if (progress != null) progress(93, "注册 64 位 COM 与 SOLIDWORKS 标准加载项…");
                 Registration.Register(name.FullName); registered = true;
-                if (progress != null) progress(100, "安装完成。请在 SOLIDWORKS“工具 → 加载项”中启用“" + Product.Title + "”；若列表未刷新，请重启 SOLIDWORKS。");
+                if (progress != null) progress(100, "Installed. Enable via Tools → Add-Ins. 已安装，请在“工具 → 加载项”启用“" + Product.Title + "”；若列表未刷新，请重启 SOLIDWORKS。");
             }
             catch
             {
@@ -582,17 +582,17 @@ namespace ZhiqianReview.Installer
 
         internal InstallerForm()
         {
-            Text = "制前 · SOLIDWORKS 插件安装"; Font = new Font("Microsoft YaHei UI", 9F); ClientSize = new Size(760, 510);
+            Text = "SOLIDWORKS DFM Review | 插件安装"; Font = new Font("Microsoft YaHei UI", 9F); ClientSize = new Size(760, 510);
             FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
-            var heading = new Label { Text = "制前 · SOLIDWORKS 零件审图", Font = new Font(Font.FontFamily, 17F, FontStyle.Bold), AutoSize = true, Location = new Point(25, 22) };
-            var subtitle = new Label { Text = "0.11.0 · Windows x64 · 本机标准安装（需管理员）", AutoSize = true, ForeColor = Color.DimGray, Location = new Point(27, 67) };
+            var heading = new Label { Text = "SOLIDWORKS DFM Review · 零件审图", Font = new Font(Font.FontFamily, 17F, FontStyle.Bold), AutoSize = true, Location = new Point(25, 22) };
+            var subtitle = new Label { Text = "0.12.0 · Windows x64 · Administrator required / 需管理员权限", AutoSize = true, ForeColor = Color.DimGray, Location = new Point(27, 67) };
             var folder = new TextBox { Text = Product.DirectoryPath, ReadOnly = true, Location = new Point(27, 101), Size = new Size(705, 28), BorderStyle = BorderStyle.FixedSingle };
             status.SetBounds(27, 147, 705, 48); status.Text = "正在检查安装环境…";
             log.SetBounds(27, 204, 705, 195); log.Multiline = true; log.ReadOnly = true; log.ScrollBars = ScrollBars.Vertical; log.BackColor = Color.White;
             progress.SetBounds(27, 415, 705, 12);
-            install.Text = "安装 / 修复"; install.SetBounds(385, 451, 115, 35);
-            uninstall.Text = "卸载插件"; uninstall.SetBounds(510, 451, 108, 35);
-            close.Text = "关闭"; close.SetBounds(628, 451, 104, 35); close.Click += delegate { Close(); };
+            install.Text = "Install or repair / 安装或修复"; install.SetBounds(209, 451, 214, 35);
+            uninstall.Text = "Uninstall / 卸载"; uninstall.SetBounds(435, 451, 150, 35);
+            close.Text = "Close / 关闭"; close.SetBounds(597, 451, 135, 35); close.Click += delegate { Close(); };
             Controls.AddRange(new Control[] { heading, subtitle, folder, status, log, progress, install, uninstall, close });
             install.Click += delegate { BeginOperation(false); }; uninstall.Click += delegate { BeginOperation(true); };
             worker.WorkerReportsProgress = true;
@@ -614,7 +614,7 @@ namespace ZhiqianReview.Installer
         private void RefreshAvailability()
         {
             uninstall.Enabled = !busy && EnvironmentChecks.IsAdministrator() && (File.Exists(Product.DllPath) || File.Exists(SafePaths.Under(Product.DirectoryPath, Product.HashFile)) || Registration.HasMachineRegistration());
-            try { EnvironmentChecks.CheckPrerequisites(); install.Enabled = !busy; if (progress.Value == 0) status.Text = "环境已就绪；选择安装或卸载。"; }
+            try { EnvironmentChecks.CheckPrerequisites(); install.Enabled = !busy; if (progress.Value == 0) status.Text = "Ready to install / 环境已就绪"; }
             catch (Exception ex) { install.Enabled = false; status.Text = ex.Message; if (log.Text.IndexOf(ex.Message, StringComparison.Ordinal) < 0) Append(ex.Message); }
         }
         private void BeginOperation(bool remove)

@@ -27,7 +27,7 @@ APP_VERSION = "0.7.0"
 PACKAGE_NAME = f"CNC-Review-Windows-x64-v{APP_VERSION}"
 APP_FILES = ["server.py", "launcher.py", "THIRD-PARTY-NOTICES.md"]
 WEB_FILES = ["index.html", "styles.css", "app.js", "body-review.js",
-             "review-status.js", "price-estimate.js", "price-panel.js", "sw-bridge.js"]
+             "review-status.js", "price-estimate.js", "price-panel.js", "sw-bridge.js", "labels.js", "language.js", "english-report.js"]
 BACKEND_FILES = ["analyze.cjs", "geometry.cjs", "kernel.cjs", "accessibility.cjs",
                  "prismatic-pockets.cjs", "curved-surface-review.cjs", "review-guide.cjs", "sheet-metal-review.cjs", "cylindrical-hole-groups.cjs", "tool-sweep.cjs", "feasibility.cjs"]
 VENDOR_FILES = ["three.module.js", "three.core.js", "OrbitControls.js", "LICENSE-three.txt"]

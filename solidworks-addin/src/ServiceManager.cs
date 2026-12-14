@@ -41,7 +41,7 @@ namespace ZhiqianReview
                         && info.ContainsKey("ready") && Object.Equals(info["ready"], true)
                         && info.ContainsKey("engine") && Object.Equals(info["engine"], "OpenCascade WASM")
                         && info.ContainsKey("hostIntegration") && Object.Equals(info["hostIntegration"], "solidworks")
-                        && info.ContainsKey("taskPaneVersion") && Object.Equals(info["taskPaneVersion"], "0.11.0")
+                        && info.ContainsKey("taskPaneVersion") && Object.Equals(info["taskPaneVersion"], "0.12.0")
                         && info.ContainsKey("pluginProtocol") && Convert.ToInt32(info["pluginProtocol"]) == 1 ? 1 : 2;
                     }
                 }

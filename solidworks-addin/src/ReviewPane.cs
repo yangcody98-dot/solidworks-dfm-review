@@ -45,7 +45,7 @@ namespace ZhiqianReview
         public string GetStatusJson()
         {
             if (InvokeRequired) return (string)Invoke(new Func<string>(GetStatusJson));
-            return Serializer().Serialize(new { version = "0.11.0", connected = !closed, webReady = ready,
+            return Serializer().Serialize(new { version = "0.12.0", connected = !closed, webReady = ready,
                 pageUri = web.IsDisposed || web.Source == null ? "" : web.Source.AbsoluteUri, busy = busy,
                 generation = generation, model = lastState == null ? null : lastState.ToBridgeMetadata(),
                 lastAnalysis = new { requestId = lastRequestId, state = lastAnalysisState, code = lastAnalysisCode, completedAt = lastAnalysisAt } });
@@ -207,7 +207,7 @@ namespace ZhiqianReview
 
         private void PostModelState(string type, ModelState current)
         {
-            Post(new { type = type, version = "0.11.0", generation = generation,
+            Post(new { type = type, version = "0.12.0", generation = generation,
                 documentIdentity = current.DocumentIdentity, title = current.Title, fileName = current.Title,
                 configuration = current.Configuration, hasActivePart = current.DocumentType == 1, isPart = current.DocumentType == 1,
                 model = current.ToBridgeMetadata(),

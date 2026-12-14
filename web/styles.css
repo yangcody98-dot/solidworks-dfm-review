@@ -294,3 +294,28 @@ body.sw-host .sim-bar{padding:5px 10px;font-size:13px}
 body.sw-host:has(#simPanel:not([hidden])) .viewer{height:clamp(174px,34vh,330px)}
 body.sw-host:has(#simPanel:not([hidden])) #swFinding{display:none!important}
 @media print{.sim-bar button,.sim-motion,#simTarget{display:none}}
+
+#languageToggle{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#225244;font-size:12px;line-height:1.2;min-height:27px;padding:4px 9px;border:1px solid #ceddd5;border-radius:6px;cursor:pointer;white-space:nowrap}
+#languageToggle:hover{background:#eaf5ef}
+#languageToggle:focus-visible{outline:2px solid #277864;outline-offset:2px}
+#languageToggle:disabled{opacity:.52;cursor:wait}
+body.sw-host .topbar-right{gap:7px}
+body.sw-host .breadcrumb{gap:6px}
+body.sw-host #languageToggle{padding:4px 6px;font-size:11px}
+html[lang=en] body.sw-host{font-family:"Segoe UI",system-ui,sans-serif}
+html[lang=en] body.sw-host .breadcrumb>strong{letter-spacing:0}
+html[lang=en] body.sw-host #swAction:not(:empty):before{content:"Next step"}
+html[lang=en] body.sw-host.sw-isolated #viewerMode:after{content:"Isolated"}
+html[lang=en] body.sw-host #swAction,html[lang=en] body.sw-host #swMeasure{line-height:1.45}
+html[lang=en] body.sw-host .view-button{padding-inline:5px}
+html[lang=en] body.sw-host .sim-bar strong{font-size:12px}
+html[lang=en] body.sw-host .viewer-bottom>span{font-size:9px}
+@media(max-width:350px){html[lang=en] body.sw-host .viewer-bottom>span{display:none}html[lang=en] body.sw-host.sw-result .viewer{height:clamp(135px,calc(100vh - 472px),260px)}}
+html[lang=en] body.sw-host .sim-motion button{padding:5px 7px}
+html[lang=en] body.sw-host .sw-finding-tools button{font-size:12px}
+html[lang=en] body.sw-host .sw-nav button{font-size:12px}
+html[lang=en] body.sw-host #analyzeButton{white-space:normal}
+html[lang=en] body.sw-host #simCompare{white-space:normal}
+@media(max-width:380px){body.sw-host .connection.online{font-size:0;gap:0}body.sw-host .topbar{gap:4px;padding-inline:8px}body.sw-host .breadcrumb{font-size:11px}body.sw-host .topbar-right{gap:5px}}
+@media(max-width:305px){body.sw-host #workspaceLabel{display:none}body.sw-host .connection{font-size:0}}
+@media print{#languageToggle{display:none}}

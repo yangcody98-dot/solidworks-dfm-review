@@ -1,25 +1,31 @@
-# 仿真如何得出结果
+# How the manufacturing checks work
 
-## CNC
+English · [简体中文](simulation.zh-CN.md)
 
-基于 Open CASCADE 读取的单个实体建立三角网格和包围盒树。加工方向指向零件外部。程序将表面三角形变换到刀轴坐标系，按各段起点截取，再求投影区域到刀轴的最短距离。球刀额外计算球面和三角形的距离。检查覆盖沿当前刀轴从零件外到目标点的直线进刀过程。
+## Tool access
 
-通用模式按需尝试 Ø6、Ø3、Ø2、Ø0.8 mm 示例铣刀。圆孔用等径平端包络，未包含钻尖。刀杆默认等径，直筒刀柄直径默认取 20 mm 和刀径加 4 mm 中的较大值。六个主方向、20 个斜向和表面法向按特征筛选，找到畅通姿态后可提前结束。各点的刀具和方向可能不同。
+Open CASCADE reads one solid at a time. The engine builds a triangle mesh and a bounding volume hierarchy. The approach vector points from the target toward the exterior of the part.
 
-厂家模式按输入条件检查。若仅刀杆或刀柄受阻，程序可尝试等径刀杆、增加伸出或换向。只有重新计算局部扫掠后未检出干涉的备选才用于对比。备选不会修改原参数。增加伸出时按毫米搜索，结果不代表厂家具备该刀具。
+For each straight approach, the engine transforms triangles into tool coordinates. It clips triangles to the start plane of each tool section and measures the minimum distance of the projected area from the tool axis. A ball end mill also uses a sphere-to-triangle distance test. This checks the path from outside the body to the sampled point.
 
-### 首次干涉
+**General mode** tries sample mill diameters of 6, 3, 2 and 0.8 mm. Bores use a flat-ended envelope of the same diameter, excluding the drill point. By default, the shank matches the cutter diameter and the cylindrical holder diameter is the larger of 20 mm and the cutter diameter plus 4 mm. The search considers applicable principal axes, 20 inclined directions and the local surface normal. It can stop at the first clear pose. Different points may require different setups.
 
-程序对进刀路径的前缀做二分搜索，保留首先超过网格参考偏差的重叠区间。即使后面又离开障碍，前缀仍包含这次干涉。停止条件为轴向区间不超过 0.005 mm 或完成 28 次细分。该数值控制数值搜索，实际可信度还受到网格和目标采样的限制。接近偏差的重叠只提示复核。
+**Shop mode** checks the entered limits. If only the shank or holder interferes, the engine may test a matching shank diameter, a longer stickout in whole millimeters or another approach. The comparison uses a new local sweep. It keeps the original inputs and verdict. Confirm tool availability and rigidity with the shop.
 
-每个实体最多检查 180 个目标，优先细化每个受阻面的一处，合计最多细化 36 个受阻点。超过计算预算时会保留已完成结果。显示“干涉位”时只有一个重叠位置，“首次干涉”表示已经过区间搜索。仿真不含毛坯去除、夹具、刀库、连续多轴运动、切削力或振动。
+## First interference
 
-## 钣金
+The search repeatedly bisects the approach and tests the path from outside the body to each trial position. This retains an early collision even if the tool subsequently clears the obstacle. Refinement stops after 28 iterations or when the axial interval reaches 0.005 mm. This interval describes the numerical search. The accuracy of the result also depends on the mesh and surface samples.
 
-已确认恒厚、恰有一个圆柱折弯和两个矩形直边时，按 [SOLIDWORKS 的 K 因子公式](https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_K_Factor.htm) 计算弯曲段展开长度。默认 K 为 0.4，示例 V 槽为 8 倍板厚。两项均可改，生产请使用材料、板厚及模具相符的补偿数据。
+The engine evaluates up to 180 targets per solid and refines up to 36 blocked locations, prioritizing one per affected face. If it reaches a time or intersection limit, it keeps completed checks. **First hit** marks the first detected overlap above the mesh tolerance. **Interference** alone marks a known overlap without locating the earliest one.
 
-在等长中性层、对称弯曲假设下，以不超过 2° 的步长投影两边外缘。V 槽半宽需大于弯曲段的最大水平半跨，且小于短边外缘的最小水平半跨。界面显示的是几何支撑区间。开孔处的局部接触、模肩圆角、折弯顺序和实际成形能力须另行验证。
+The simulation excludes stock removal, complete machining paths, workholding, continuous multi-axis motion, cutting forces and vibration.
 
-## 排查误报和漏报
+## Sheet metal
 
-保存工艺、材料、刀具尺寸、进刀方向和问题面编号。请在删去真实项目数据后用最小合成模型复现。若出现“可加工性待确认”，先查看检查范围和仿真试算条件。
+For a constant-thickness part with one cylindrical bend and two rectangular flanges, the engine uses the [SOLIDWORKS K-factor formula](https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_K_Factor.htm) to estimate bend allowance. The default K-factor is 0.4 and the sample V opening is eight times the thickness. Replace both with shop data for the actual material and tooling.
+
+The model assumes symmetric bending at constant neutral-axis length. It projects the outer edges of the flanges at intervals of up to 2°. The half-opening must exceed the largest projected half-span of the bend and remain below the smallest reach of the short flange. The displayed interval covers geometric support only. Verify local contact near holes, die shoulder radii, springback, forming limits and bend sequence separately.
+
+## Reporting an unexpected result
+
+Record the material, process, tool dimensions, approach and face IDs. Reproduce the issue with a minimal synthetic model before sharing it. Remove sensitive files, mesh data and shop notes from public reports.

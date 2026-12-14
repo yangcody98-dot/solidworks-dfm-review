@@ -1,0 +1,24 @@
+SOLIDWORKS DFM Review 0.12.0
+CNC machining and sheet metal | Windows x64
+
+Install or upgrade
+1. Save your documents and exit all SOLIDWORKS sessions.
+2. Extract the ZIP and run Zhiqian-SolidWorks-Review-0.12.0-Setup.exe.
+3. Confirm the Windows administrator prompt and choose Install or repair.
+4. Open SOLIDWORKS and enable 制前 · 零件设计审查 in Tools → Add-Ins.
+5. Open a part and select the green checkmark in the right task pane.
+6. Choose English in the upper right. Choose 中文 to switch back.
+
+The initial interface is in Simplified Chinese. The task pane remembers your preference in the local WebView2 profile. The standalone browser uses its own preference. Some native installation and system messages are in Chinese.
+
+Review a part
+Select CNC machining or Sheet metal and confirm the material. If shop limits are unknown, use General mode and select Check active part. Select a finding to locate its faces in the add-in. Simulation shows sampled approaches or an eligible single bend. Compare trials only at the indicated sample. Confirm actual toolpaths, clamping, machine travel, die geometry and drawing requirements with the shop.
+
+Privacy
+The geometry service runs locally on port 8770. Reports may contain file names, notes, dimensions and a complete mesh. Share only synthetic examples when reporting problems.
+
+Requirements
+Target host SOLIDWORKS 2025 SP2, Windows x64, .NET Framework 4.8 and Microsoft Edge WebView2 Evergreen. The ZIP includes the analysis runtime. The installer is unsigned. Check the published SHA-256 before installation.
+
+Troubleshooting
+If the previous version remains visible, save and exit every SOLIDWORKS session before reopening. If port 8770 is already occupied, check with your administrator. Keep the installer for repairs and removal. To roll back, close SOLIDWORKS, uninstall this version, and use the previous installer to register the older build again.
